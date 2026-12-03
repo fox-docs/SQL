@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL-Eisdiele: Tabellen kombinieren</title>
+    <!-- Tailwind CSS für modernes, responsives Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter für UI und JetBrains Mono für SQL-Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Verhindert typografische Ligaturen (z. B. Umwandlung von !=, >=, <= in ≠, ≥, ≤) */
+        #sql-input,
+        code,
+        pre,
+        .no-ligatures {
+            font-variant-ligatures: none;
+            font-feature-settings: "liga" 0, "calt" 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Kopfbereich -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 shadow-inner">
+                    <!-- Eiswaffel-Icon (SVG) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11"/>
+                        <path d="M17 7A5 5 0 0 0 7 7"/>
+                        <path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">SQL-Eisdiele: Tabellen kombinieren</h1>
+                    <p class="text-sm text-slate-500">Interaktiver SQL-Abfrage-Tester für den Informatikunterricht</p>
+                </div>
+            </div>
+            <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 self-start sm:self-auto">
+                Tipp: <kbd class="font-mono font-semibold text-slate-700">Strg</kbd> + <kbd class="font-mono font-semibold text-slate-700">Enter</kbd> führt die Abfrage aus
+            </div>
+        </div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Oberer Bereich: Übersicht der drei Datenbanktabellen -->
+        <section aria-labelledby="tables-heading">
+            <div class="flex items-center justify-between mb-3">
+                <h2 id="tables-heading" class="text-sm font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                        <path d="M3 5V19A9 3 0 0 0 21 19V5"/>
+                        <path d="M3 12A9 3 0 0 0 21 12"/>
+                    </svg>
+                    Vorhandene Datenbanktabellen
+                </h2>
+                <span class="text-xs text-slate-400 hidden sm:inline">Alle Preise in Euro (€)</span>
+            </div>
+
+            <!-- 3-spaltiges Grid auf Desktop, 1-spaltig auf Mobilgeräten -->
+            <div id="schema-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Wird dynamisch per JavaScript befüllt, damit Datenbasis und Anzeige immer 100% synchron sind -->
+            </div>
+        </section>
+
+        <!-- Mittlerer Bereich: SQL-Eingabefeld -->
+        <section aria-labelledby="editor-heading" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <label for="sql-input" id="editor-heading" class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"/>
+                        <polyline points="8 6 2 12 8 18"/>
+                    </svg>
+                    SQL-Abfrage eingeben
+                </label>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span>Tabellen:</span>
+                    <button type="button" onclick="insertSnippet('Waffel')" class="font-mono bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md transition">Waffel</button>
+                    <button type="button" onclick="insertSnippet('Eissorte')" class="font-mono bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md transition">Eissorte</button>
+                    <button type="button" onclick="insertSnippet('Topping')" class="font-mono bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-md transition">Topping</button>
+                </div>
+            </div>
+
+            <div class="relative">
+                <textarea
+                    id="sql-input"
+                    rows="4"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    style="font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0;"
+                    placeholder="SELECT * FROM Eissorte;"
+                    class="w-full font-mono text-sm sm:text-base bg-slate-900 text-slate-100 placeholder-slate-500 rounded-xl p-4 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition resize-y leading-relaxed"
+                ></textarea>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <button
+                        id="run-btn"
+                        type="button"
+                        class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        Abfrage ausführen
+                    </button>
+
+                    <button
+                        id="reset-btn"
+                        type="button"
+                        class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 font-medium px-4 py-2.5 rounded-xl border border-slate-300 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                        Zurücksetzen
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Unterer Bereich: Ergebnisanzeige -->
+        <section aria-labelledby="result-heading" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 id="result-heading" class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                        <line x1="3" x2="21" y1="9" y2="9"/>
+                        <line x1="3" x2="21" y1="15" y2="15"/>
+                        <line x1="9" x2="9" y1="9" y2="21"/>
+                    </svg>
+                    Ergebnis der Abfrage
+                </h2>
+                <span id="row-count-badge" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    0 Datensätze gefunden
+                </span>
+            </div>
+
+            <!-- Container für Ergebnis-Tabelle, Hinweis oder Fehlermeldung -->
+            <div id="result-container">
+                <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/60">
+                    <p class="text-slate-600 font-medium">Noch keine Abfrage ausgeführt.</p>
+                    <p class="text-sm text-slate-400 mt-1">Gib oben eine SQL-Abfrage ein (z. B. <code class="font-mono text-slate-600">SELECT * FROM Eissorte;</code>) und klicke auf „Abfrage ausführen“.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fußbereich -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-400">
+        SQL-Lernumgebung „Eisdiele“ &bull; Lokale Ausführung direkt im Browser
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. DATENBASIS DER EISDIELE
+         * ============================================================================
+         * Exakte Dezimalzahlen für Berechnungen; Anzeige wird auf 2 Nachkommastellen
+         * formatiert.
+         */
+        const DATABASE = {
+            Waffel: {
+                displayName: 'Waffel',
+                badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+                headerBg: 'bg-amber-50/70',
+                columns: ['name', 'preis'],
+                rows: [
+                    { name: 'normal', preis: 0.00 },
+                    { name: 'dekor', preis: 0.90 }
+                ]
+            },
+            Eissorte: {
+                displayName: 'Eissorte',
+                badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
+                headerBg: 'bg-sky-50/70',
+                columns: ['name', 'preis'],
+                rows: [
+                    { name: 'vanille', preis: 1.70 },
+                    { name: 'schoko', preis: 1.70 },
+                    { name: 'pistazie', preis: 2.10 }
+                ]
+            },
+            Topping: {
+                displayName: 'Topping',
+                badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
+                headerBg: 'bg-rose-50/70',
+                columns: ['name', 'preis'],
+                rows: [
+                    { name: 'sahne', preis: 0.60 },
+                    { name: 'schokosauce', preis: 0.80 }
+                ]
+            }
+        };
+
+        /**
+         * Hilfsfunktion: Formatiert Zahlen sauber für die Tabellenausgabe
+         */
+        function formatCellValue(value, colHint = '') {
+            if (value === null || value === undefined) {
+                return '<span class="text-slate-400 italic">NULL</span>';
+            }
+            if (typeof value === 'number') {
+                // Vermeide Gleitkomma-Ungenauigkeiten wie 2.5000000000000004
+                const rounded = Math.round((value + Number.EPSILON) * 10000) / 10000;
+                // Wenn Spalte 'preis' heißt oder Zahl Dezimalstellen hat -> 2 Nachkommastellen
+                if (colHint.toLowerCase().includes('preis') || !Number.isInteger(rounded)) {
+                    return rounded.toFixed(2);
+                }
+                return String(rounded);
+            }
+            return escapeHtml(String(value));
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * Rendert die drei Tabellenkarten im oberen Bereich der Seite
+         */
+        function renderSchemaCards() {
+            const container = document.getElementById('schema-cards');
+            container.innerHTML = '';
+
+            Object.values(DATABASE).forEach(table => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col';
+
+                const rowsHtml = table.rows.map(row => `
+                    <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-2 font-mono text-sm text-slate-800">${escapeHtml(row.name)}</td>
+                        <td class="px-4 py-2 font-mono text-sm text-slate-700 text-right">${row.preis.toFixed(2)}</td>
+                    </tr>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="px-4 py-3 ${table.headerBg} border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-bold text-slate-900 text-base">${table.displayName}</span>
+                        </div>
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-md border ${table.badgeColor}">
+                            ${table.rows.length} Einträge
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-xs font-mono font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-4 py-2">name</th>
+                                    <th class="px-4 py-2 text-right">preis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * Fügt einen Tabellennamen an der Cursorposition im Textfeld ein
+         */
+        function insertSnippet(text) {
+            const textarea = document.getElementById('sql-input');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const currentVal = textarea.value;
+            textarea.value = currentVal.substring(0, start) + text + currentVal.substring(end);
+            textarea.focus();
+            textarea.selectionStart = textarea.selectionEnd = start + text.length;
+        }
+
+        /**
+         * ============================================================================
+         * 2. EIGENE SQL-ENGINE FÜR DEN SCHULUNTERRICHT (SELECT-ABFRAGEN)
+         * ============================================================================
+         * Unterstützt:
+         * - SELECT * sowie Projektion einzelner Spalten & Ausdrücke
+         * - Mehrere Tabellen im FROM (kommagetrennt oder via CROSS JOIN / JOIN)
+         * - Tabellenaliase (z. B. FROM Waffel w) und Spaltenaliase (AS ...)
+         * - Qualifizierte (Waffel.name) und unqualifizierte (name) Spaltennamen
+         *   inklusive lehrreicher Fehlermeldung bei Mehrdeutigkeit
+         * - Arithmetische Ausdrücke (+, -, *, /, Klammern)
+         * - WHERE mit =, !=, <>, <, >, <=, >=, AND, OR, Klammern, Strings & Zahlen
+         * - DISTINCT und ORDER BY (ASC / DESC)
+         */
+
+        class SqlSyntaxError extends Error {
+            constructor(message) {
+                super(message);
+                this.name = 'SqlSyntaxError';
+            }
+        }
+
+        /**
+         * Zerlegt die SQL-Eingabe in Tokens
+         */
+        function tokenizeSql(sql) {
+            const tokens = [];
+            let i = 0;
+
+            while (i < sql.length) {
+                const ch = sql[i];
+
+                // Leerzeichen überspringen
+                if (/\s/.test(ch)) {
+                    i++;
+                    continue;
+                }
+
+                // Einzeilige SQL-Kommentare (-- ...) überspringen
+                if (ch === '-' && sql[i + 1] === '-') {
+                    while (i < sql.length && sql[i] !== '\n') i++;
+                    continue;
+                }
+
+                // String-Literal in einfachen Anführungszeichen ('vanille')
+                if (ch === "'") {
+                    let str = '';
+                    i++; // öffnendes ' überspringen
+                    let closed = false;
+                    while (i < sql.length) {
+                        if (sql[i] === "'" && sql[i + 1] === "'") {
+                            str += "'";
+                            i += 2;
+                        } else if (sql[i] === "'") {
+                            closed = true;
+                            i++;
+                            break;
+                        } else {
+                            str += sql[i];
+                            i++;
+                        }
+                    }
+                    if (!closed) {
+                        throw new SqlSyntaxError("Nicht geschlossene Zeichenkette: Ein einfaches Anführungszeichen (') fehlt am Ende.");
+                    }
+                    tokens.push({ type: 'STRING', value: str });
+                    continue;
+                }
+
+                // Doppelte Anführungszeichen (oft Verwechslung bei SuS)
+                if (ch === '"') {
+                    throw new SqlSyntaxError('Bitte verwende in SQL einfache Anführungszeichen für Texte, z. B. \'vanille\' statt "vanille".');
+                }
+
+                // Zahlen (Ganzzahlen und Dezimalzahlen mit Punkt)
+                if (/[0-9]/.test(ch)) {
+                    let numStr = '';
+                    let hasDot = false;
+                    while (i < sql.length && (/[0-9]/.test(sql[i]) || (!hasDot && sql[i] === '.'))) {
+                        if (sql[i] === '.') hasDot = true;
+                        numStr += sql[i];
+                        i++;
+                    }
+                    tokens.push({ type: 'NUMBER', value: parseFloat(numStr) });
+                    continue;
+                }
+
+                // Mehrstellige Vergleichsoperatoren
+                const twoChar = sql.slice(i, i + 2);
+                if (['<=', '>=', '!=', '<>'].includes(twoChar)) {
+                    tokens.push({ type: 'OPERATOR', value: twoChar });
+                    i += 2;
+                    continue;
+                }
+
+                // Einstellige Operatoren und Satzzeichen
+                if (['=', '<', '>', '+', '-', '*', '/', '(', ')', ',', '.', ';'].includes(ch)) {
+                    const typeMap = {
+                        ',': 'COMMA',
+                        '.': 'DOT',
+                        ';': 'SEMICOLON',
+                        '(': 'LPAREN',
+                        ')': 'RPAREN',
+                        '*': 'STAR'
+                    };
+                    tokens.push({ type: typeMap[ch] || 'OPERATOR', value: ch });
+                    i++;
+                    continue;
+                }
+
+                // Bezeichner und Schlüsselwörter (inkl. Umlaute)
+                if (/[a-zA-ZäöüÄÖÜß_]/.test(ch)) {
+                    let ident = '';
+                    while (i < sql.length && /[a-zA-Z0-9äöüÄÖÜß_]/.test(sql[i])) {
+                        ident += sql[i];
+                        i++;
+                    }
+                    const upper = ident.toUpperCase();
+                    const keywords = [
+                        'SELECT', 'DISTINCT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT',
+                        'AS', 'ORDER', 'BY', 'ASC', 'DESC', 'JOIN', 'CROSS', 'INNER', 'ON',
+                        'UPDATE', 'DELETE', 'INSERT', 'DROP', 'CREATE', 'ALTER'
+                    ];
+                    if (keywords.includes(upper)) {
+                        tokens.push({ type: 'KEYWORD', value: upper, raw: ident });
+                    } else {
+                        tokens.push({ type: 'IDENT', value: ident });
+                    }
+                    continue;
+                }
+
+                throw new SqlSyntaxError(`Unerwartetes Zeichen '${ch}' in der SQL-Abfrage.`);
+            }
+
+            return tokens;
+        }
+
+        /**
+         * Parser & Auswerter für SQL-SELECT-Abfragen
+         */
+        function executeSqlQuery(rawQuery) {
+            const trimmed = rawQuery.trim();
+            if (!trimmed) {
+                throw new SqlSyntaxError('Bitte gib zuerst eine SQL-Abfrage ein.');
+            }
+
+            const tokens = tokenizeSql(trimmed);
+            if (tokens.length === 0) {
+                throw new SqlSyntaxError('Bitte gib zuerst eine SQL-Abfrage ein.');
+            }
+
+            // Optionale Semikolons am Ende prüfen
+            let endIdx = tokens.length;
+            while (endIdx > 0 && tokens[endIdx - 1].type === 'SEMICOLON') {
+                endIdx--;
+            }
+            // Prüfen, ob mittendrin ein Semikolon steht (mehrere Statements)
+            for (let k = 0; k < endIdx; k++) {
+                if (tokens[k].type === 'SEMICOLON') {
+                    throw new SqlSyntaxError('Bitte führe immer nur eine einzige SQL-Abfrage auf einmal aus.');
+                }
+            }
+            const activeTokens = tokens.slice(0, endIdx);
+
+            let pos = 0;
+            const peek = (offset = 0) => activeTokens[pos + offset];
+            const consume = () => activeTokens[pos++];
+            const matchKeyword = (kw) => {
+                const t = peek();
+                if (t && t.type === 'KEYWORD' && t.value === kw) {
+                    pos++;
+                    return true;
+                }
+                return false;
+            };
+
+            // 1. SELECT prüfen
+            const firstToken = peek();
+            if (!firstToken || firstToken.type !== 'KEYWORD' || firstToken.value !== 'SELECT') {
+                if (firstToken && firstToken.type === 'KEYWORD' && ['INSERT', 'UPDATE', 'DELETE', 'DROP', 'ALTER', 'CREATE'].includes(firstToken.value)) {
+                    throw new SqlSyntaxError(`Befehle vom Typ '${firstToken.value}' sind hier nicht erlaubt. Du kannst nur lesende SELECT-Abfragen ausführen.`);
+                }
+                throw new SqlSyntaxError("Jede Abfrage muss mit dem Schlüsselwort 'SELECT' beginnen.");
+            }
+            consume(); // SELECT
+
+            const isDistinct = matchKeyword('DISTINCT');
+
+            // 2. SELECT-Liste einlesen (bis zum Schlüsselwort FROM)
+            if (!peek()) {
+                throw new SqlSyntaxError("Nach 'SELECT' fehlen die gewünschten Spalten (z. B. '*' oder 'name') sowie 'FROM'.");
+            }
+            if (peek().type === 'KEYWORD' && peek().value === 'FROM') {
+                throw new SqlSyntaxError("Nach 'SELECT' musst du angeben, welche Spalten angezeigt werden sollen (z. B. SELECT * FROM ...).");
+            }
+
+            const selectItems = [];
+            while (pos < activeTokens.length) {
+                const itemTokens = [];
+                let parenDepth = 0;
+                let alias = null;
+
+                while (pos < activeTokens.length) {
+                    const t = peek();
+                    if (parenDepth === 0) {
+                        if (t.type === 'COMMA') {
+                            consume();
+                            break;
+                        }
+                        if (t.type === 'KEYWORD' && t.value === 'FROM') {
+                            break;
+                        }
+                        if (t.type === 'KEYWORD' && t.value === 'AS') {
+                            consume();
+                            const aliasTok = peek();
+                            if (!aliasTok || (aliasTok.type !== 'IDENT' && aliasTok.type !== 'STRING' && aliasTok.type !== 'KEYWORD')) {
+                                throw new SqlSyntaxError("Nach 'AS' wird ein gültiger Spaltenname (Alias) erwartet, z. B. AS Gesamtpreis.");
+                            }
+                            alias = consume().value;
+                            // Nach Alias darf nur noch Komma oder FROM kommen
+                            if (peek() && peek().type === 'COMMA') {
+                                consume();
+                            } else if (peek() && !(peek().type === 'KEYWORD' && peek().value === 'FROM')) {
+                                throw new SqlSyntaxError(`Unerwartetes Wort '${peek().raw || peek().value}' nach dem Spaltenalias '${alias}'. Fehlt vielleicht ein Komma?`);
+                            }
+                            break;
+                        }
+                    }
+
+                    if (t.type === 'LPAREN') parenDepth++;
+                    if (t.type === 'RPAREN') {
+                        parenDepth--;
+                        if (parenDepth < 0) {
+                            throw new SqlSyntaxError("Schließende Klammer ')' ohne passende öffnende Klammer.");
+                        }
+                    }
+                    itemTokens.push(consume());
+                }
+
+                if (parenDepth !== 0) {
+                    throw new SqlSyntaxError("Eine geöffnete Klammer '(' wurde nicht wieder geschlossen.");
+                }
+                if (itemTokens.length === 0) {
+                    throw new SqlSyntaxError("Unvollständige Spaltenangabe in der SELECT-Klausel (überflüssiges Komma?).");
+                }
+
+                selectItems.push({ tokens: itemTokens, alias });
+
+                if (peek() && peek().type === 'KEYWORD' && peek().value === 'FROM') {
+                    break;
+                }
+            }
+
+            // 3. FROM-Klausel einlesen
+            if (!matchKeyword('FROM')) {
+                throw new SqlSyntaxError("Fehlende 'FROM'-Klausel: Du musst angeben, aus welcher Tabelle die Daten stammen (z. B. FROM Eissorte).");
+            }
+
+            if (!peek()) {
+                throw new SqlSyntaxError("Nach 'FROM' fehlt der Tabellenname (Waffel, Eissorte oder Topping).");
+            }
+
+            // Tabellen im FROM sammeln (kommagetrennt oder per CROSS JOIN / JOIN)
+            const tableRefs = [];
+            while (pos < activeTokens.length) {
+                const t = peek();
+                if (t.type === 'KEYWORD' && ['WHERE', 'ORDER'].includes(t.value)) {
+                    break;
+                }
+
+                if (t.type !== 'IDENT') {
+                    throw new SqlSyntaxError(`Erwarteter Tabellenname nach FROM/Komma, aber '${t.raw || t.value}' gefunden.`);
+                }
+
+                const rawTableName = consume().value;
+                const matchedKey = Object.keys(DATABASE).find(
+                    k => k.toLowerCase() === rawTableName.toLowerCase()
+                );
+
+                if (!matchedKey) {
+                    throw new SqlSyntaxError(
+                        `Unbekannte Tabelle '${rawTableName}'. Verfügbare Tabellen sind: Waffel, Eissorte, Topping.`
+                    );
+                }
+
+                // Optionaler Tabellen-Alias (z. B. FROM Waffel w oder FROM Waffel AS w)
+                let tableAlias = DATABASE[matchedKey].displayName;
+                if (peek() && peek().type === 'KEYWORD' && peek().value === 'AS') {
+                    consume();
+                    const aTok = peek();
+                    if (!aTok || aTok.type !== 'IDENT') {
+                        throw new SqlSyntaxError(`Nach 'AS' hinter '${rawTableName}' wird ein Tabellen-Alias erwartet.`);
+                    }
+                    tableAlias = consume().value;
+                } else if (peek() && peek().type === 'IDENT') {
+                    tableAlias = consume().value;
+                }
+
+                // Prüfen, ob derselbe Tabellenbezeichner doppelt ohne Alias genutzt wurde
+                if (tableRefs.some(ref => ref.alias.toLowerCase() === tableAlias.toLowerCase())) {
+                    throw new SqlSyntaxError(
+                        `Die Tabelle '${tableAlias}' wurde mehrfach eingebunden. Bitte vergib unterschiedliche Aliase (z. B. Waffel w1, Waffel w2).`
+                    );
+                }
+
+                tableRefs.push({
+                    tableKey: matchedKey,
+                    displayName: DATABASE[matchedKey].displayName,
+                    alias: tableAlias
+                });
+
+                // Trenner zur nächsten Tabelle: Komma oder CROSS JOIN / INNER JOIN / JOIN
+                if (peek() && peek().type === 'COMMA') {
+                    consume();
+                    if (!peek()) {
+                        throw new SqlSyntaxError("Nach dem Komma in der FROM-Klausel fehlt ein weiterer Tabellenname.");
+                    }
+                    continue;
+                }
+
+                if (peek() && peek().type === 'KEYWORD' && ['CROSS', 'INNER', 'JOIN'].includes(peek().value)) {
+                    if (peek().value === 'CROSS' || peek().value === 'INNER') {
+                        consume();
+                        if (!matchKeyword('JOIN')) {
+                            throw new SqlSyntaxError("Nach 'CROSS' oder 'INNER' wird das Schlüsselwort 'JOIN' erwartet.");
+                        }
+                    } else {
+                        consume(); // JOIN
+                    }
+                    if (!peek()) {
+                        throw new SqlSyntaxError("Nach 'JOIN' fehlt ein Tabellenname.");
+                    }
+                    continue;
+                }
+
+                // Wenn weder Komma noch JOIN folgt, muss entweder Ende, WHERE oder ORDER BY kommen
+                if (peek() && !(peek().type === 'KEYWORD' && ['WHERE', 'ORDER'].includes(peek().value))) {
+                    throw new SqlSyntaxError(
+                        `Unerwartetes Element '${peek().raw || peek().value}' in der FROM-Klausel. Mehrere Tabellen werden mit Komma getrennt (z. B. FROM Waffel, Eissorte).`
+                    );
+                }
+                break;
+            }
+
+            // 4. WHERE-Klausel einlesen (optional)
+            let whereTokens = null;
+            if (matchKeyword('WHERE')) {
+                whereTokens = [];
+                while (pos < activeTokens.length) {
+                    const t = peek();
+                    if (t.type === 'KEYWORD' && t.value === 'ORDER') {
+                        break;
+                    }
+                    whereTokens.push(consume());
+                }
+                if (whereTokens.length === 0) {
+                    throw new SqlSyntaxError("Nach 'WHERE' fehlt die Bedingung (z. B. WHERE Eissorte.name = 'schoko').");
+                }
+            }
+
+            // 5. ORDER BY-Klausel einlesen (optional)
+            let orderByClauses = null;
+            if (matchKeyword('ORDER')) {
+                if (!matchKeyword('BY')) {
+                    throw new SqlSyntaxError("Nach 'ORDER' wird das Schlüsselwort 'BY' erwartet (ORDER BY ...).");
+                }
+                orderByClauses = [];
+                while (pos < activeTokens.length) {
+                    const exprTokens = [];
+                    let direction = 'ASC';
+                    let parenDepth = 0;
+
+                    while (pos < activeTokens.length) {
+                        const t = peek();
+                        if (parenDepth === 0) {
+                            if (t.type === 'COMMA') {
+                                consume();
+                                break;
+                            }
+                            if (t.type === 'KEYWORD' && (t.value === 'ASC' || t.value === 'DESC')) {
+                                direction = consume().value;
+                                if (peek() && peek().type === 'COMMA') {
+                                    consume();
+                                } else if (peek()) {
+                                    throw new SqlSyntaxError(`Unerwartetes Token '${peek().raw || peek().value}' nach ${direction}.`);
+                                }
+                                break;
+                            }
+                        }
+                        if (t.type === 'LPAREN') parenDepth++;
+                        if (t.type === 'RPAREN') parenDepth--;
+                        exprTokens.push(consume());
+                    }
+
+                    if (exprTokens.length === 0) {
+                        throw new SqlSyntaxError("Unvollständige Angabe nach 'ORDER BY'.");
+                    }
+                    orderByClauses.push({ tokens: exprTokens, direction });
+                }
+            }
+
+            if (pos < activeTokens.length) {
+                throw new SqlSyntaxError(`Unerwarteter Ausdruck am Ende der Abfrage: '${peek().raw || peek().value}'.`);
+            }
+
+            // ========================================================================
+            // AUSFÜHRUNG DER ABFRAGE AUF DEN DATEN
+            // ========================================================================
+
+            // Schritt A: Datensätze der angegebenen Tabellen kombinieren
+            let combinedRows = [{}];
+            for (const ref of tableRefs) {
+                const tableData = DATABASE[ref.tableKey];
+                const nextCombined = [];
+                for (const existingRow of combinedRows) {
+                    for (const row of tableData.rows) {
+                        nextCombined.push({
+                            ...existingRow,
+                            [ref.alias]: row
+                        });
+                    }
+                }
+                combinedRows = nextCombined;
+            }
+
+            // Hilfsfunktion zur Auflösung einer Spaltenreferenz (mit oder ohne Tabellenpräfix)
+            function resolveColumnValue(rowContext, tablePrefix, colName) {
+                if (tablePrefix) {
+                    const matchedRef = tableRefs.find(
+                        r => r.alias.toLowerCase() === tablePrefix.toLowerCase() ||
+                             r.displayName.toLowerCase() === tablePrefix.toLowerCase()
+                    );
+                    if (!matchedRef) {
+                        const loadedTables = tableRefs.map(r => r.alias).join(', ');
+                        throw new SqlSyntaxError(
+                            `Die Tabelle '${tablePrefix}' wird in der FROM-Klausel nicht verwendet (verwendet werden: ${loadedTables}).`
+                        );
+                    }
+                    const tableObj = DATABASE[matchedRef.tableKey];
+                    const matchedCol = tableObj.columns.find(c => c.toLowerCase() === colName.toLowerCase());
+                    if (!matchedCol) {
+                        throw new SqlSyntaxError(
+                            `Die Tabelle '${matchedRef.displayName}' hat keine Spalte '${colName}'. Verfügbare Spalten: ${tableObj.columns.join(', ')}.`
+                        );
+                    }
+                    return rowContext[matchedRef.alias][matchedCol];
+                } else {
+                    // Unqualifizierter Spaltenname -> in allen eingebundenen Tabellen suchen
+                    const matches = [];
+                    for (const ref of tableRefs) {
+                        const tableObj = DATABASE[ref.tableKey];
+                        const matchedCol = tableObj.columns.find(c => c.toLowerCase() === colName.toLowerCase());
+                        if (matchedCol) {
+                            matches.push({ ref, col: matchedCol });
+                        }
+                    }
+
+                    if (matches.length === 0) {
+                        throw new SqlSyntaxError(
+                            `Unbekannte Spalte '${colName}'. In den Tabellen existieren nur die Spalten 'name' und 'preis'.`
+                        );
+                    }
+
+                    if (matches.length > 1) {
+                        const examples = matches.map(m => `${m.ref.alias}.${m.col}`).join(' oder ');
+                        throw new SqlSyntaxError(
+                            `Mehrdeutiger Spaltenname '${colName}': Da mehrere Tabellen kombiniert werden, ist unklar, welche Tabelle gemeint ist. Bitte gib den Tabellennamen an, z. B. ${examples}.`
+                        );
+                    }
+
+                    return rowContext[matches[0].ref.alias][matches[0].col];
+                }
+            }
+
+            // Rekursiver Ausdrucks-Evaluator für Arithmetik, Vergleiche & Logik
+            function evaluateExpression(exprTokens, rowContext) {
+                let idx = 0;
+                const p = () => exprTokens[idx];
+                const c = () => exprTokens[idx++];
+
+                function parseOr() {
+                    let left = parseAnd();
+                    while (p() && p().type === 'KEYWORD' && p().value === 'OR') {
+                        c();
+                        const right = parseAnd();
+                        left = Boolean(left) || Boolean(right);
+                    }
+                    return left;
+                }
+
+                function parseAnd() {
+                    let left = parseNot();
+                    while (p() && p().type === 'KEYWORD' && p().value === 'AND') {
+                        c();
+                        const right = parseNot();
+                        left = Boolean(left) && Boolean(right);
+                    }
+                    return left;
+                }
+
+                function parseNot() {
+                    if (p() && p().type === 'KEYWORD' && p().value === 'NOT') {
+                        c();
+                        return !Boolean(parseNot());
+                    }
+                    return parseComparison();
+                }
+
+                function parseComparison() {
+                    let left = parseAddSub();
+                    if (p() && p().type === 'OPERATOR' && ['=', '!=', '<>', '<', '>', '<=', '>='].includes(p().value)) {
+                        const op = c().value;
+                        const right = parseAddSub();
+
+                        // Case-insensitiver Vergleich bei Strings optional? In Standard-SQL case-sensitiv,
+                        // aber falls Zahlen verglichen werden, sauber prüfen:
+                        if (typeof left === 'number' && typeof right === 'number') {
+                            const l = Math.round((left + Number.EPSILON) * 100000) / 100000;
+                            const r = Math.round((right + Number.EPSILON) * 100000) / 100000;
+                            switch (op) {
+                                case '=': return l === r;
+                                case '!=':
+                                case '<>': return l !== r;
+                                case '<': return l < r;
+                                case '>': return l > r;
+                                case '<=': return l <= r;
+                                case '>=': return l >= r;
+                            }
+                        }
+
+                        switch (op) {
+                            case '=': return left === right;
+                            case '!=':
+                            case '<>': return left !== right;
+                            case '<': return left < right;
+                            case '>': return left > right;
+                            case '<=': return left <= right;
+                            case '>=': return left >= right;
+                        }
+                    }
+                    return left;
+                }
+
+                function parseAddSub() {
+                    let left = parseMulDiv();
+                    while (p() && p().type === 'OPERATOR' && (p().value === '+' || p().value === '-')) {
+                        const op = c().value;
+                        const right = parseMulDiv();
+                        if (typeof left !== 'number' || typeof right !== 'number') {
+                            throw new SqlSyntaxError(`Rechenoperation '${op}' ist nur mit Zahlen (z. B. Preisen) möglich.`);
+                        }
+                        left = op === '+' ? left + right : left - right;
+                    }
+                    return left;
+                }
+
+                function parseMulDiv() {
+                    let left = parseUnary();
+                    while (p() && ((p().type === 'STAR') || (p().type === 'OPERATOR' && p().value === '/'))) {
+                        const op = c().value;
+                        const right = parseUnary();
+                        if (typeof left !== 'number' || typeof right !== 'number') {
+                            throw new SqlSyntaxError(`Rechenoperation '${op}' ist nur mit Zahlen möglich.`);
+                        }
+                        if (op === '/') {
+                            if (right === 0) throw new SqlSyntaxError('Division durch 0 ist nicht erlaubt.');
+                            left = left / right;
+                        } else {
+                            left = left * right;
+                        }
+                    }
+                    return left;
+                }
+
+                function parseUnary() {
+                    if (p() && p().type === 'OPERATOR' && p().value === '-') {
+                        c();
+                        const val = parseUnary();
+                        if (typeof val !== 'number') {
+                            throw new SqlSyntaxError("Das Vorzeichen '-' kann nur vor Zahlen stehen.");
+                        }
+                        return -val;
+                    }
+                    if (p() && p().type === 'OPERATOR' && p().value === '+') {
+                        c();
+                        return parseUnary();
+                    }
+                    return parsePrimary();
+                }
+
+                function parsePrimary() {
+                    const tok = p();
+                    if (!tok) {
+                        throw new SqlSyntaxError('Unvollständiger Ausdruck in der SQL-Abfrage.');
+                    }
+
+                    if (tok.type === 'NUMBER' || tok.type === 'STRING') {
+                        c();
+                        return tok.value;
+                    }
+
+                    if (tok.type === 'LPAREN') {
+                        c();
+                        const innerVal = parseOr();
+                        if (!p() || p().type !== 'RPAREN') {
+                            throw new SqlSyntaxError("Fehlende schließende Klammer ')'.");
+                        }
+                        c();
+                        return innerVal;
+                    }
+
+                    if (tok.type === 'IDENT') {
+                        const firstIdent = c().value;
+                        if (p() && p().type === 'DOT') {
+                            c(); // '.'
+                            const colTok = p();
+                            if (!colTok || colTok.type !== 'IDENT') {
+                                throw new SqlSyntaxError(`Nach '${firstIdent}.' wird ein Spaltenname erwartet (z. B. ${firstIdent}.name).`);
+                            }
+                            const colName = c().value;
+                            return resolveColumnValue(rowContext, firstIdent, colName);
+                        }
+                        return resolveColumnValue(rowContext, null, firstIdent);
+                    }
+
+                    throw new SqlSyntaxError(`Unerwartetes Element '${tok.raw || tok.value}' im Ausdruck.`);
+                }
+
+                const result = parseOr();
+                if (idx < exprTokens.length) {
+                    const leftover = exprTokens[idx];
+                    throw new SqlSyntaxError(`Unerwartetes Element '${leftover.raw || leftover.value}' im Ausdruck.`);
+                }
+                return result;
+            }
+
+            // Schritt B: WHERE-Filter anwenden
+            if (whereTokens) {
+                combinedRows = combinedRows.filter(rowCtx => Boolean(evaluateExpression(whereTokens, rowCtx)));
+            }
+
+            // Schritt C: ORDER BY anwenden (vor der Projektion, damit auch nach nicht angezeigten Spalten sortiert werden kann)
+            if (orderByClauses) {
+                // Zuerst alle Sortierausdrücke einmal validieren (auch falls 0 Zeilen übrig sind)
+                const sampleCtx = combinedRows[0] || (() => {
+                    const dummy = {};
+                    for (const ref of tableRefs) {
+                        dummy[ref.alias] = DATABASE[ref.tableKey].rows[0];
+                    }
+                    return dummy;
+                })();
+                for (const clause of orderByClauses) {
+                    evaluateExpression(clause.tokens, sampleCtx);
+                }
+
+                combinedRows.sort((a, b) => {
+                    for (const clause of orderByClauses) {
+                        const valA = evaluateExpression(clause.tokens, a);
+                        const valB = evaluateExpression(clause.tokens, b);
+                        if (valA === valB) continue;
+                        const cmp = valA < valB ? -1 : 1;
+                        return clause.direction === 'DESC' ? -cmp : cmp;
+                    }
+                    return 0;
+                });
+            }
+
+            // Schritt D: Spaltenüberschriften und Projektion bestimmen
+            const outputColumns = []; // { header: string, evaluate: (rowCtx) => any, isPriceHint: boolean }
+            const multipleTables = tableRefs.length > 1;
+
+            for (const item of selectItems) {
+                const toks = item.tokens;
+
+                // Fall 1: SELECT *
+                if (toks.length === 1 && toks[0].type === 'STAR') {
+                    if (item.alias) {
+                        throw new SqlSyntaxError("Für '*' kann kein Spaltenalias mit 'AS' vergeben werden.");
+                    }
+                    for (const ref of tableRefs) {
+                        const tableObj = DATABASE[ref.tableKey];
+                        for (const col of tableObj.columns) {
+                            outputColumns.push({
+                                header: multipleTables ? `${ref.alias}.${col}` : col,
+                                isPriceHint: col === 'preis',
+                                evaluate: (rowCtx) => rowCtx[ref.alias][col]
+                            });
+                        }
+                    }
+                    continue;
+                }
+
+                // Fall 2: Tabelle.* (z. B. SELECT Waffel.* FROM Waffel, Eissorte)
+                if (toks.length === 3 && toks[0].type === 'IDENT' && toks[1].type === 'DOT' && toks[2].type === 'STAR') {
+                    if (item.alias) {
+                        throw new SqlSyntaxError(`Für '${toks[0].value}.*' kann kein Spaltenalias mit 'AS' vergeben werden.`);
+                    }
+                    const prefix = toks[0].value;
+                    const matchedRef = tableRefs.find(
+                        r => r.alias.toLowerCase() === prefix.toLowerCase() ||
+                             r.displayName.toLowerCase() === prefix.toLowerCase()
+                    );
+                    if (!matchedRef) {
+                        throw new SqlSyntaxError(`Unbekannte Tabelle '${prefix}' bei '${prefix}.*'.`);
+                    }
+                    const tableObj = DATABASE[matchedRef.tableKey];
+                    for (const col of tableObj.columns) {
+                        outputColumns.push({
+                            header: multipleTables ? `${matchedRef.alias}.${col}` : col,
+                            isPriceHint: col === 'preis',
+                            evaluate: (rowCtx) => rowCtx[matchedRef.alias][col]
+                        });
+                    }
+                    continue;
+                }
+
+                // Fall 3: Einzelne Spalte oder berechneter Ausdruck
+                let defaultHeader = '';
+                if (toks.length === 1 && toks[0].type === 'IDENT') {
+                    // Kanonischen Spaltennamen ermitteln
+                    const rawCol = toks[0].value;
+                    const lowerCol = rawCol.toLowerCase();
+                    defaultHeader = (lowerCol === 'name' || lowerCol === 'preis') ? lowerCol : rawCol;
+                } else if (toks.length === 3 && toks[0].type === 'IDENT' && toks[1].type === 'DOT' && toks[2].type === 'IDENT') {
+                    const matchedRef = tableRefs.find(
+                        r => r.alias.toLowerCase() === toks[0].value.toLowerCase() ||
+                             r.displayName.toLowerCase() === toks[0].value.toLowerCase()
+                    );
+                    const prefixDisplay = matchedRef ? matchedRef.alias : toks[0].value;
+                    const colLower = toks[2].value.toLowerCase();
+                    const colDisplay = (colLower === 'name' || colLower === 'preis') ? colLower : toks[2].value;
+                    defaultHeader = `${prefixDisplay}.${colDisplay}`;
+                } else {
+                    // Berechneter Ausdruck als Überschrift zusammenbauen
+                    defaultHeader = toks.map(t => t.raw || t.value).join(' ')
+                        .replace(/\s*\.\s*/g, '.')
+                        .replace(/\(\s+/g, '(')
+                        .replace(/\s+\)/g, ')');
+                }
+
+                const headerName = item.alias || defaultHeader;
+                const exprText = toks.map(t => t.value).join('').toLowerCase();
+                const isPriceHint = headerName.toLowerCase().includes('preis') || exprText.includes('preis');
+
+                outputColumns.push({
+                    header: headerName,
+                    isPriceHint,
+                    evaluate: (rowCtx) => evaluateExpression(toks, rowCtx)
+                });
+            }
+
+            // Ausdrücke einmal gegen einen Dummy-Kontext prüfen, damit Syntax-/Spaltenfehler
+            // auch dann gemeldet werden, wenn WHERE 0 Treffer liefert
+            const validationCtx = {};
+            for (const ref of tableRefs) {
+                validationCtx[ref.alias] = DATABASE[ref.tableKey].rows[0];
+            }
+            for (const colDef of outputColumns) {
+                colDef.evaluate(validationCtx);
+            }
+
+            // Ergebniszeilen projizieren
+            let resultRows = combinedRows.map(rowCtx =>
+                outputColumns.map(colDef => colDef.evaluate(rowCtx))
+            );
+
+            // DISTINCT anwenden
+            if (isDistinct) {
+                const seen = new Set();
+                resultRows = resultRows.filter(row => {
+                    const key = JSON.stringify(row);
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+            }
+
+            return {
+                columns: outputColumns,
+                rows: resultRows
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 3. UI-STEUERUNG & ERGEBNISAUSGABE
+         * ============================================================================
+         */
+        function handleRunQuery() {
+            const inputEl = document.getElementById('sql-input');
+            const resultContainer = document.getElementById('result-container');
+            const badge = document.getElementById('row-count-badge');
+
+            try {
+                const { columns, rows } = executeSqlQuery(inputEl.value);
+
+                // Badge aktualisieren
+                badge.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200');
+                badge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                badge.textContent = rows.length === 1
+                    ? '1 Datensatz gefunden'
+                    : `${rows.length} Datensätze gefunden`;
+
+                if (rows.length === 0) {
+                    resultContainer.innerHTML = `
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-6 text-center">
+                            <p class="font-semibold text-amber-900">Die Abfrage ist gültig, hat aber 0 Datensätze geliefert.</p>
+                            <p class="text-sm text-amber-700 mt-1">Prüfe gegebenenfalls deine <code class="font-mono bg-amber-100 px-1.5 py-0.5 rounded">WHERE</code>-Bedingung.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Tabellenkopf generieren
+                const thHtml = columns.map(col => `
+                    <th class="no-ligatures px-4 py-3 text-left font-mono text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 border-b border-slate-200 whitespace-nowrap">
+                        ${escapeHtml(col.header)}
+                    </th>
+                `).join('');
+
+                // Tabellenzeilen generieren
+                const trHtml = rows.map((row, rowIndex) => {
+                    const cells = row.map((val, colIdx) => {
+                        const isNum = typeof val === 'number';
+                        return `
+                            <td class="no-ligatures px-4 py-2.5 font-mono text-sm text-slate-800 whitespace-nowrap ${isNum ? 'tabular-nums' : ''}">
+                                ${formatCellValue(val, columns[colIdx].header)}
+                            </td>
+                        `;
+                    }).join('');
+                    return `
+                        <tr class="${rowIndex % 2 === 1 ? 'bg-slate-50/60' : 'bg-white'} hover:bg-sky-50/60 border-b border-slate-100 last:border-b-0 transition">
+                            ${cells}
+                        </tr>
+                    `;
+                }).join('');
+
+                resultContainer.innerHTML = `
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr>${thHtml}</tr>
+                            </thead>
+                            <tbody>
+                                ${trHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                badge.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                badge.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                badge.textContent = 'Fehler in der Abfrage';
+
+                const message = err instanceof SqlSyntaxError
+                    ? err.message
+                    : 'Bei der Verarbeitung der SQL-Abfrage ist ein unerwarteter Fehler aufgetreten.';
+
+                resultContainer.innerHTML = `
+                    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 sm:p-5 flex items-start gap-3.5">
+                        <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" x2="12" y1="8" y2="12"/>
+                                <line x1="12" x2="12.01" y1="16" y2="16"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-red-900 text-sm sm:text-base">SQL-Fehler</h3>
+                            <p class="no-ligatures text-sm text-red-800 mt-1 leading-relaxed">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleReset() {
+            const inputEl = document.getElementById('sql-input');
+            const resultContainer = document.getElementById('result-container');
+            const badge = document.getElementById('row-count-badge');
+
+            inputEl.value = '';
+            badge.classList.add('hidden');
+            resultContainer.innerHTML = `
+                <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/60">
+                    <p class="text-slate-600 font-medium">Noch keine Abfrage ausgeführt.</p>
+                    <p class="text-sm text-slate-400 mt-1">Gib oben eine SQL-Abfrage ein (z. B. <code class="font-mono text-slate-600">SELECT * FROM Eissorte;</code>) und klicke auf „Abfrage ausführen“.</p>
+                </div>
+            `;
+            inputEl.focus();
+        }
+
+        // Initialisierung beim Laden der Seite
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSchemaCards();
+
+            document.getElementById('run-btn').addEventListener('click', handleRunQuery);
+            document.getElementById('reset-btn').addEventListener('click', handleReset);
+
+            // Tastenkombination Strg+Enter / Cmd+Enter zum Ausführen
+            document.getElementById('sql-input').addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleRunQuery();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

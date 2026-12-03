@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL-Werkstatt Der Berg ruft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Klassenzimmer-Werkzeug, klar und freundlich
+   IDEA: ein Gipfelbuch – Tabelle oben, darunter die Arbeitsfläche
+   PICTURE: Bergkette aus den echten Höhen der 17 Gipfel, Tabelle + Editor als Hauptbild
+   COLOUR and TYPE: tiefes Gletscher-Petrol, Schneeweiß, Alpenglühen-Rot; Barlow Condensed + Barlow, JetBrains Mono
+   LAYOUT: volles Kopfband mit Silhouette, darunter drei Karten in einer Spalte bis 1100px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f8f7,#0b1719);--panel:light-dark(#ffffff,#10232700);--card:light-dark(#ffffff,#112529);
+  --ink:light-dark(#122629,#e5eeec);--muted:light-dark(#566c70,#93a9ab);--line:light-dark(#dbe4e2,#24393d);
+  --zebra:light-dark(#f3f7f6,#132b2f);--band:light-dark(#123d46,#0a2a31);--band2:light-dark(#1d5562,#123e48);
+  --accent:light-dark(#d9472b,#ff6a4a);--accent-h:light-dark(#bf3a20,#ff8467);
+  --code:light-dark(#f2f6f5,#0c1d20);--err:light-dark(#a3221a,#ffb3a6);--errbg:light-dark(#fdeeeb,#33140f);
+  --warn:light-dark(#7a5300,#ffd27a);--warnbg:light-dark(#fff6df,#2e2509);--ok:light-dark(#1d6b4f,#7fdcb4);
+  --snow:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+textarea,pre,code,kbd,.tbl-name{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+header{background:var(--band);color:#f2f7f6;position:relative;padding:clamp(28px,4vw,52px) max(5vw,16px) 0}
+header .in{max-width:1100px;margin:0 auto;padding-bottom:clamp(70px,9vw,110px);position:relative;z-index:1}
+h1{font-size:clamp(34px,5vw,52px)}
+header p{margin:8px 0 0;max-width:62ch;color:#c9dcdb;font-size:17px}
+header code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px;font:15px "JetBrains Mono",monospace}
+.ridge{position:absolute;left:0;right:0;bottom:-1px;height:clamp(80px,11vw,130px);display:block;width:100%}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,14px) 64px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);box-shadow:0 1px 2px rgba(10,40,45,.05),0 8px 24px -16px rgba(10,40,45,.25)}
+.card>header,.head{all:unset;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+h2{font-size:clamp(24px,3vw,30px)}
+.meta{color:var(--muted);font-size:15px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--zebra);font-weight:600;white-space:nowrap}
+th small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.null{color:var(--muted);font-style:italic}
+.tbl-name{font:600 15px "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
+label.lab{display:block;font-weight:600;margin-bottom:8px}
+.editor{position:relative}
+textarea{width:100%;min-height:150px;resize:vertical;font:16px/1.6 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--code);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;tab-size:2}
+textarea:focus{outline:none;border-color:var(--band2);box-shadow:0 0 0 3px color-mix(in srgb,var(--band2) 30%,transparent)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,summary:focus-visible,.chip:focus-visible{outline:3px solid var(--band2);outline-offset:2px}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff;padding:0 22px;display:inline-flex;align-items:center;gap:10px}
+button.go:hover{background:var(--accent-h);border-color:var(--accent-h)}
+button.go svg{width:14px;height:14px}
+.kbd{color:var(--muted);font-size:14px}
+kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--code)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:14px "JetBrains Mono",monospace;text-align:left;min-height:40px;padding:6px 12px;border-radius:8px;background:var(--code);border:1px solid var(--line);color:var(--ink);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.chip b{font-family:Barlow,sans-serif;font-weight:600;margin-right:8px}
+.empty{color:var(--muted);padding:6px 0}
+.msg{border-radius:10px;padding:14px 16px;border:1px solid}
+.msg.err{background:var(--errbg);border-color:color-mix(in srgb,var(--err) 35%,transparent);color:var(--err)}
+.msg.warn{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn);margin-bottom:12px}
+.msg strong{display:block;font-size:17px;margin-bottom:2px}
+.msg p{margin:4px 0 0;color:var(--ink)}
+.msg pre{margin:10px 0 0;padding:10px 12px;background:var(--card);border-radius:8px;font:14px/1.5 "JetBrains Mono",monospace;color:var(--ink);overflow-x:auto}
+.msg pre .car{color:var(--err);font-weight:600}
+.status{display:inline-flex;align-items:center;gap:8px;color:var(--ok);font-weight:600}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pulse{animation:pulse .5s ease-out}
+@keyframes pulse{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 8px}.kbd{display:none}button.go{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>SQL-Werkstatt: Der Berg ruft</h1>
+    <p>Schreibe eine <code>SELECT</code>-Abfrage zur Tabelle <code>Erstbesteigung</code> und schau dir das Ergebnis direkt an.</p>
+  </div>
+  <svg class="ridge" id="ridge" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true"></svg>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="t1">
+    <div class="head">
+      <h2 id="t1">Tabelle <span class="tbl-name">Erstbesteigung</span></h2>
+      <span class="meta" id="tblmeta"></span>
+    </div>
+    <div class="scroll"><table id="base"></table></div>
+    <p class="note">Spaltennamen für SQL: <span id="colnames"></span>. Die Höhe ist in Metern angegeben.</p>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <div class="head"><h2 id="t2">Deine SQL-Abfrage</h2></div>
+    <label class="lab" for="sql" style="position:absolute;left:-9999px">SQL-Abfrage</label>
+    <div class="editor">
+      <textarea id="sql" placeholder="SELECT …" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    </div>
+    <div class="bar">
+      <button class="go" id="run" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>Abfrage ausführen</button>
+      <button id="clear" type="button">Leeren</button>
+      <span class="kbd">oder <kbd>Strg</kbd> + <kbd>Enter</kbd></span>
+    </div>
+    <details id="histdet">
+      <summary>Verlauf</summary>
+      <div class="chips" id="history"></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="t3" aria-live="polite">
+    <div class="head"><h2 id="t3">Ergebnis</h2><span class="meta" id="resmeta"></span></div>
+    <div id="out"></div>
+  </section>
+</main>
+
+<script>
+const SQL = (() => {
+  const COLS = ['Berg', 'Hoehe', 'Gebirge', 'Land', 'Erstbesteiger', 'Jahr'];
+  const TYPES = { Berg: 'Text', Hoehe: 'Zahl', Gebirge: 'Text', Land: 'Text', Erstbesteiger: 'Text', Jahr: 'Zahl' };
+  const DATA = [
+    ['Aconcagua', 6959, 'Anden', 'Argentinien', 'M. Zurbriggen', 1897],
+    ['Annapurna', 8091, 'Himalaya', 'Nepal', 'M. Herzog, L. Lachenal', 1950],
+    ['Chimborasso', 6287, 'Anden', 'Ecuador', 'Edward Whymper', 1868],
+    ['Elbrus', 5642, 'Kaukasus', 'Russland', 'F. Gardiner, F. C. Grove u.a.', 1874],
+    ['Großglockner', 3798, 'Alpen', 'Österreich', 'M. Klotz, S. Klotz u.a.', 1800],
+    ['Jungfrau', 4158, 'Alpen', 'Schweiz', 'J. Meyer, H. Meyer u.a.', 1811],
+    ['K2', 8611, 'Karakorum', 'Pakistan', 'A. Compagnoni, L. Lacedelli', 1954],
+    ['Broad Peek', 8047, 'Karakorum', 'Pakistan', 'H. Buhl, K. Diemberger u.a.', 1957],
+    ['Kangchenjunga', 8586, 'Himalaya', 'Nepal/Indien', 'G. Band, J. Brown', 1955],
+    ['Lhotse', 8516, 'Himalaya', 'Nepal', 'F. Luchsinger, E. Reiss', 1956],
+    ['Matterhorn', 4478, 'Alpen', 'Schweiz', 'E. Whymper u.a.', 1865],
+    ['Mont Blanc', 4807, 'Alpen', 'Frankreich', 'J. Balmat, M. G. Paccard', 1786],
+    ['Mount Everest', 8848, 'Himalaya', 'Nepal', 'E. Hillary, T. Norgay', 1953],
+    ['Mount McKinley', 6194, 'Alaskakette', 'USA', 'H. Stuck u.a.', 1913],
+    ['Nanga Parbat', 8125, 'Himalaya', 'Pakistan', 'H. Buhl', 1953],
+    ['Ortler', 3905, 'Alpen', 'Italien', 'J. Pichler u.a.', 1804],
+    ['Zugspitze', 2962, 'Alpen', 'Deutschland', 'J. Naus', 1820]
+  ];
+  const TABLES = {
+    erstbesteigung: { name: 'Erstbesteigung', cols: COLS, rows: DATA.map(r => Object.fromEntries(COLS.map((c, i) => [c, r[i]]))) }
+  };
+
+  const KW = new Set('SELECT FROM WHERE GROUP BY HAVING ORDER ASC DESC LIMIT OFFSET AS AND OR NOT LIKE BETWEEN IN IS NULL DISTINCT JOIN INNER CROSS ON TRUE FALSE ALL EXISTS'.split(' '));
+  const AGG = new Set(['COUNT', 'SUM', 'AVG', 'MIN', 'MAX']);
+  const FN = { UPPER: [1, 1], LOWER: [1, 1], UCASE: [1, 1], LCASE: [1, 1], LENGTH: [1, 1], ROUND: [1, 2], ABS: [1, 1], SUBSTR: [2, 3], SUBSTRING: [2, 3], CONCAT: [1, 99] };
+  const MODIFY = new Set(['INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'ALTER', 'TRUNCATE', 'REPLACE']);
+  const ORDER_HINT = 'Die Reihenfolge ist immer: SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …';
+
+  class SqlError extends Error { constructor(msg, hint, pos) { super(msg); this.hint = hint || null; this.pos = pos; } }
+
+  const norm = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+  function lev(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function closest(word, list) {
+    const w = norm(word);
+    if (w.length < 3) return null;
+    const thr = w.length <= 4 ? 1 : 2;
+    let best = null, bd = 99;
+    for (const c of list) { const d = lev(w, norm(c)); if (d < bd) { bd = d; best = c; } }
+    return bd <= thr ? best : null;
+  }
+  const allCols = () => [...new Set(Object.values(TABLES).flatMap(t => t.cols))];
+
+  /* ---------- Lexer ---------- */
+  const ID0 = /[A-Za-zÄÖÜäöüß_]/, ID1 = /[\wÄÖÜäöüß]/;
+  const QUOTES = { "'": "'", '"': '"', '‘': '’‘', '‚': '’‘', '’': '’', '„': '“”', '“': '”“', '”': '”' };
+  function lex(src) {
+    const T = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i], s = i;
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '-' && src[i + 1] === '-') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '/' && src[i + 1] === '*') {
+        const j = src.indexOf('*/', i + 2);
+        if (j < 0) throw new SqlError('Ein Kommentar /* … wurde nicht mit */ geschlossen.', null, i);
+        i = j + 2; continue;
+      }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+        while (/[0-9]/.test(src[i] || '')) i++;
+        if (src[i] === '.' && /[0-9]/.test(src[i + 1] || '')) { i++; while (/[0-9]/.test(src[i] || '')) i++; }
+        T.push({ t: 'num', v: Number(src.slice(s, i)), s, e: i }); continue;
+      }
+      if (QUOTES[c]) {
+        const close = QUOTES[c]; let v = ''; i++;
+        for (;;) {
+          if (i >= src.length) throw new SqlError(`Ein Text wurde nicht beendet – das schließende Anführungszeichen fehlt.`, `Texte stehen zwischen zwei Anführungszeichen, z. B. 'Alpen'.`, s);
+          if (close.includes(src[i])) { if (src[i + 1] === src[i] && (c === "'" || c === '"')) { v += src[i]; i += 2; continue; } i++; break; }
+          v += src[i++];
+        }
+        T.push({ t: 'str', v, s, e: i }); continue;
+      }
+      if (c === '`') {
+        const j = src.indexOf('`', i + 1);
+        if (j < 0) throw new SqlError('Ein Name in `…` wurde nicht geschlossen.', null, i);
+        T.push({ t: 'id', v: src.slice(i + 1, j), s, e: j + 1 }); i = j + 1; continue;
+      }
+      if (ID0.test(c)) {
+        while (i < src.length && ID1.test(src[i])) i++;
+        const w = src.slice(s, i), u = w.toUpperCase();
+        T.push(KW.has(u) ? { t: 'kw', v: u, s, e: i } : { t: 'id', v: w, s, e: i }); continue;
+      }
+      const two = src.slice(i, i + 2);
+      if (['<=', '>=', '<>', '!=', '||'].includes(two)) { T.push({ t: 'op', v: two, s, e: i + 2 }); i += 2; continue; }
+      if ('=<>+-*/%(),.;'.includes(c)) { T.push({ t: 'op', v: c, s, e: i + 1 }); i++; continue; }
+      throw new SqlError(`Unerwartetes Zeichen „${c}“.`, null, s);
+    }
+    T.push({ t: 'eof', s: src.length, e: src.length });
+    return T;
+  }
+
+  /* ---------- Parser ---------- */
+  function parse(src) {
+    const T = lex(src); let p = 0;
+    const pk = (o = 0) => T[Math.min(p + o, T.length - 1)], nx = () => T[p++];
+    const isKw = (k, o = 0) => pk(o).t === 'kw' && pk(o).v === k;
+    const isOp = (o, k = 0) => pk(k).t === 'op' && pk(k).v === o;
+    const desc = t => t.t === 'eof' ? 'dem Ende der Abfrage' : `„${src.slice(t.s, t.e)}“`;
+    function tokHint(t) {
+      if (t.t !== 'id') return null;
+      if (allCols().some(c => c.toLowerCase() === t.v.toLowerCase())) return `Fehlt davor ein Komma, AND oder OR?`;
+      const k = closest(t.v, [...KW]);
+      return k ? `Meintest du ${k}?` : null;
+    }
+    function fail(expected, t = pk()) {
+      throw new SqlError(`Syntaxfehler bei ${desc(t)} – erwartet wurde ${expected}.`, tokHint(t), t.s);
+    }
+    const eatKw = k => { if (isKw(k)) { p++; return true; } return false; };
+    const needKw = (k, exp) => { if (!eatKw(k)) fail(exp || k); };
+    const eatOp = o => { if (isOp(o)) { p++; return true; } return false; };
+    const needOp = (o, exp) => { if (!eatOp(o)) fail(exp || `„${o}“`); };
+    const needNum = () => { const t = pk(); if (t.t === 'num' && Number.isInteger(t.v)) { p++; return t.v; } fail('eine ganze Zahl'); };
+
+    function parseSelect() {
+      needKw('SELECT');
+      const q = { distinct: false, items: [], from: [], where: null, group: [], having: null, order: [], limit: null, offset: null };
+      if (eatKw('DISTINCT')) q.distinct = true; else eatKw('ALL');
+      if (isKw('FROM') || pk().t === 'eof') fail('mindestens eine Spalte oder *');
+      do q.items.push(parseItem()); while (eatOp(','));
+      if (eatKw('FROM')) {
+        q.from.push(parseTableRef());
+        for (;;) {
+          if (eatOp(',')) { q.from.push(parseTableRef()); continue; }
+          if (isKw('JOIN') || isKw('INNER') || isKw('CROSS')) {
+            const cross = eatKw('CROSS'); if (!cross) eatKw('INNER');
+            needKw('JOIN');
+            const r = parseTableRef();
+            if (!cross) { needKw('ON', 'ON mit einer Verknüpfungsbedingung'); r.on = parseExpr(); }
+            q.from.push(r); continue;
+          }
+          break;
+        }
+      } else if (pk().t === 'id' || pk().t === 'str' || pk().t === 'num') fail('ein Komma oder FROM');
+      if (eatKw('WHERE')) q.where = parseExpr();
+      if (eatKw('GROUP')) { needKw('BY', 'BY (GROUP BY)'); do q.group.push(parseExpr()); while (eatOp(',')); }
+      if (eatKw('HAVING')) q.having = parseExpr();
+      if (eatKw('ORDER')) {
+        needKw('BY', 'BY (ORDER BY)');
+        do { const e = parseExpr(); let d = false; if (eatKw('DESC')) d = true; else eatKw('ASC'); q.order.push({ e, desc: d }); } while (eatOp(','));
+      }
+      if (eatKw('LIMIT')) {
+        q.limit = needNum();
+        if (eatOp(',')) { q.offset = q.limit; q.limit = needNum(); } else if (eatKw('OFFSET')) q.offset = needNum();
+      }
+      return q;
+    }
+    function parseItem() {
+      const s = pk().s;
+      if (isOp('*')) { p++; return { star: true }; }
+      if (pk().t === 'id' && isOp('.', 1) && isOp('*', 2)) { const a = nx(); p += 2; return { star: true, table: a.v, pos: a.s }; }
+      const e = parseExpr();
+      const item = { e, alias: null, src: src.slice(s, T[p - 1].e) };
+      if (eatKw('AS')) { const t = nx(); if (t.t === 'id' || t.t === 'str') item.alias = t.v; else { p--; fail('ein Name nach AS'); } }
+      return item;
+    }
+    function parseTableRef() {
+      const t = nx();
+      if (t.t !== 'id') { p--; fail('ein Tabellenname'); }
+      let alias = t.v;
+      if (eatKw('AS')) { const a = nx(); if (a.t !== 'id') { p--; fail('ein Name nach AS'); } alias = a.v; }
+      else if (pk().t === 'id') {
+        const a = pk(), k = closest(a.v, [...KW]);
+        if (k) throw new SqlError(`Syntaxfehler bei „${a.v}“.`, `Meintest du ${k}?`, a.s);
+        p++; alias = a.v;
+      }
+      return { name: t.v, alias, pos: t.s };
+    }
+    const parseExpr = () => parseOr();
+    function parseOr() { let l = parseAnd(); while (eatKw('OR')) l = { k: 'or', a: l, b: parseAnd() }; return l; }
+    function parseAnd() { let l = parseNot(); while (eatKw('AND')) l = { k: 'and', a: l, b: parseNot() }; return l; }
+    function parseNot() { if (eatKw('NOT')) return { k: 'not', a: parseNot() }; return parseCmp(); }
+    function parseCmp() {
+      const l = parseAdd(), t = pk();
+      if (t.t === 'op' && ['=', '<>', '!=', '<', '>', '<=', '>='].includes(t.v)) {
+        p++;
+        if (isOp('=')) fail('ein Wert (in SQL vergleicht man mit einem einfachen =)');
+        return { k: 'cmp', op: t.v === '!=' ? '<>' : t.v, a: l, b: parseAdd() };
+      }
+      let neg = false, r = null;
+      if (isKw('NOT') && (isKw('LIKE', 1) || isKw('BETWEEN', 1) || isKw('IN', 1))) { p++; neg = true; }
+      if (eatKw('LIKE')) r = { k: 'like', a: l, b: parseAdd() };
+      else if (eatKw('BETWEEN')) { const lo = parseAdd(); needKw('AND', 'AND (BETWEEN … AND …)'); r = { k: 'between', a: l, lo, hi: parseAdd() }; }
+      else if (eatKw('IN')) {
+        needOp('(', '„(“ nach IN');
+        if (isKw('SELECT')) r = { k: 'insub', a: l, q: parseSelect() };
+        else { const list = []; do list.push(parseExpr()); while (eatOp(',')); r = { k: 'in', a: l, list }; }
+        needOp(')', '„)“');
+      } else if (eatKw('IS')) { const n = eatKw('NOT'); needKw('NULL', 'NULL (IS NULL bzw. IS NOT NULL)'); return { k: 'isnull', a: l, neg: n }; }
+      else if (neg) fail('LIKE, BETWEEN oder IN');
+      if (r) return neg ? { k: 'not', a: r } : r;
+      return l;
+    }
+    function parseAdd() {
+      let l = parseMul();
+      while (isOp('+') || isOp('-') || isOp('||')) { const op = nx().v; l = { k: 'bin', op, a: l, b: parseMul() }; }
+      return l;
+    }
+    function parseMul() {
+      let l = parseUnary();
+      while (isOp('*') || isOp('/') || isOp('%')) { const op = nx().v; l = { k: 'bin', op, a: l, b: parseUnary() }; }
+      return l;
+    }
+    function parseUnary() {
+      if (eatOp('-')) return { k: 'neg', a: parseUnary() };
+      if (eatOp('+')) return parseUnary();
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      const t = pk();
+      if (t.t === 'num' || t.t === 'str') { p++; return { k: 'lit', v: t.v }; }
+      if (isKw('NULL')) { p++; return { k: 'lit', v: null }; }
+      if (isKw('TRUE')) { p++; return { k: 'lit', v: true }; }
+      if (isKw('FALSE')) { p++; return { k: 'lit', v: false }; }
+      if (isKw('EXISTS')) { p++; needOp('(', '„(“ nach EXISTS'); const q = parseSelect(); needOp(')', '„)“'); return { k: 'exists', q }; }
+      if (eatOp('(')) {
+        if (isKw('SELECT')) { const q = parseSelect(); needOp(')', '„)“'); return { k: 'sub', q }; }
+        const e = parseExpr(); needOp(')', '„)“'); return e;
+      }
+      if (t.t === 'id') {
+        p++;
+        if (isOp('(')) return parseCall(t);
+        if (isOp('.')) {
+          p++; const c = nx();
+          if (c.t !== 'id') { p--; fail('ein Spaltenname nach dem Punkt'); }
+          return { k: 'col', table: t.v, name: c.v, pos: t.s };
+        }
+        return { k: 'col', name: t.v, pos: t.s };
+      }
+      if (isOp('*')) fail('ein Wert (* ist nur direkt nach SELECT oder in COUNT(*) erlaubt)');
+      if (t.t === 'kw' && ['FROM', 'WHERE', 'ORDER', 'GROUP', 'HAVING'].includes(t.v)) fail('ein Wert oder Spaltenname – davor fehlt etwas oder es steht ein Komma zu viel');
+      fail('ein Wert, ein Spaltenname oder eine Funktion');
+    }
+    function parseCall(t) {
+      const name = t.v.toUpperCase(); p++;
+      if (AGG.has(name)) {
+        if (eatOp('*')) {
+          if (name !== 'COUNT') throw new SqlError(`${name}(*) gibt es nicht.`, `Nur COUNT(*) darf * enthalten. Schreibe z. B. ${name}(Hoehe).`, t.s);
+          needOp(')', '„)“'); return { k: 'agg', fn: name, star: true, pos: t.s };
+        }
+        const d = eatKw('DISTINCT');
+        if (isOp(')')) fail(`eine Spalte in ${name}( )`);
+        const a = parseExpr();
+        needOp(')', `„)“ – ${name} hat genau ein Argument`);
+        return { k: 'agg', fn: name, a, distinct: d, pos: t.s };
+      }
+      const spec = FN[name];
+      if (!spec) {
+        const s = closest(name, [...AGG, ...Object.keys(FN)]);
+        throw new SqlError(`Die Funktion ${t.v}() gibt es hier nicht.`, s ? `Meintest du ${s}?` : 'Verfügbar sind: COUNT, SUM, AVG, MIN, MAX, UPPER, LOWER, LENGTH, ROUND, ABS, SUBSTR, CONCAT.', t.s);
+      }
+      const args = [];
+      if (!isOp(')')) { do args.push(parseExpr()); while (eatOp(',')); }
+      needOp(')', '„)“');
+      if (args.length < spec[0] || args.length > spec[1])
+        throw new SqlError(`${name} erwartet ${spec[0] === spec[1] ? spec[0] : spec[0] + ' bis ' + spec[1]} Argument(e), nicht ${args.length}.`, null, t.s);
+      return { k: 'fn', fn: name, args, pos: t.s };
+    }
+
+    const first = pk();
+    if (first.t === 'eof') throw new SqlError('Bitte gib zuerst eine SQL-Abfrage ein.');
+    if (first.t === 'id' && MODIFY.has(first.v.toUpperCase()))
+      throw new SqlError(`${first.v.toUpperCase()}-Befehle sind hier nicht möglich.`, 'In dieser Übungsumgebung kannst du die Tabelle nur mit SELECT abfragen, nicht verändern.', first.s);
+    if (!isKw('SELECT')) fail('SELECT am Anfang der Abfrage');
+    const q = parseSelect();
+    eatOp(';');
+    if (pk().t !== 'eof') {
+      const t = pk();
+      if (isKw('SELECT')) throw new SqlError('Bitte immer nur eine Abfrage auf einmal ausführen.', 'Lösche die anderen Abfragen oder kommentiere sie mit -- aus.', t.s);
+      throw new SqlError(`Unerwartetes ${desc(t)}.`, tokHint(t) || ORDER_HINT, t.s);
+    }
+    return q;
+  }
+
+  /* ---------- Binder ---------- */
+  let warnings = [];
+  function hasAgg(e) {
+    if (!e || typeof e !== 'object') return false;
+    if (e.k === 'agg') return true;
+    if (e.k === 'sub' || e.k === 'exists') return false;
+    return [e.a, e.b, e.lo, e.hi, ...(e.list || []), ...(e.args || [])].some(hasAgg);
+  }
+  function resolve(e, scope, mode) {
+    let sc = scope, depth = 0, tableSeen = false;
+    while (sc) {
+      const hits = [];
+      for (const f of sc.froms) {
+        if (e.table && f.alias.toLowerCase() !== e.table.toLowerCase()) continue;
+        if (e.table) tableSeen = true;
+        const c = f.tb.cols.find(c => c.toLowerCase() === e.name.toLowerCase());
+        if (c) hits.push({ alias: f.alias, col: c, depth });
+      }
+      if (hits.length > 1) throw new SqlError(`Die Spalte „${e.name}“ ist mehrdeutig.`, `Sie kommt in mehreren Tabellen vor. Schreibe z. B. ${hits[0].alias}.${hits[0].col}.`, e.pos);
+      if (hits.length) return hits[0];
+      sc = sc.parent; depth++;
+    }
+    if (e.table && !tableSeen) {
+      const names = scope.froms.map(f => f.alias);
+      throw new SqlError(`„${e.table}“ ist keine Tabelle in FROM.`, names.length ? `In FROM steht: ${names.join(', ')}.` : 'Hast du FROM vergessen?', e.pos);
+    }
+    const cols = [...new Set(scope.froms.flatMap(f => f.tb.cols))];
+    let hint;
+    if (!scope.froms.length && !scope.parent) hint = 'Hast du FROM Erstbesteigung vergessen?';
+    else if (mode.aliases && mode.aliases.some(a => a.toLowerCase() === e.name.toLowerCase()))
+      hint = `„${e.name}“ ist ein Aliasname aus SELECT. Den kann man in ${mode.clause} nicht verwenden – schreibe dort den ursprünglichen Ausdruck.`;
+    else {
+      const s = closest(e.name, cols);
+      hint = s ? `Meintest du ${s}?` : `Vorhandene Spalten: ${cols.join(', ')}. Falls „${e.name}“ ein Text sein soll, setze ihn in Anführungszeichen: '${e.name}'.`;
+    }
+    throw new SqlError(`Die Spalte „${e.name}“ gibt es nicht.`, hint, e.pos);
+  }
+  function bindExpr(e, scope, mode, inAgg = false) {
+    switch (e.k) {
+      case 'lit': return;
+      case 'col': {
+        const r = resolve(e, scope, mode); e.ref = r;
+        if (mode.grouped && r.depth === 0 && !inAgg && !mode.gkeys.has(r.alias + '.' + r.col)) {
+          throw new SqlError(
+            `Die Spalte „${r.col}“ muss in GROUP BY stehen oder in einer Aggregatfunktion wie COUNT, MAX oder SUM.`,
+            mode.hasGroup
+              ? `Füge ${r.col} zu GROUP BY hinzu oder fasse die Werte mit einer Funktion zusammen.`
+              : `Eine Aggregatfunktion fasst alle Zeilen zu einer einzigen Ergebniszeile zusammen – „${r.col}“ hat aber in jeder Zeile einen anderen Wert. Ergänze GROUP BY ${r.col} oder verwende eine Unterabfrage, z. B. WHERE Hoehe = (SELECT MAX(Hoehe) FROM Erstbesteigung).`,
+            e.pos);
+        }
+        return;
+      }
+      case 'agg':
+        if (mode.clause === 'WHERE' || mode.clause === 'ON')
+          throw new SqlError(`Aggregatfunktionen wie ${e.fn}() sind in ${mode.clause} nicht erlaubt.`,
+            `WHERE prüft jede Zeile einzeln. Verwende für Gruppen HAVING – oder eine Unterabfrage, z. B. WHERE Hoehe = (SELECT ${e.fn}(Hoehe) FROM Erstbesteigung).`, e.pos);
+        if (mode.clause === 'GROUP BY') throw new SqlError('In GROUP BY sind keine Aggregatfunktionen erlaubt.', null, e.pos);
+        if (inAgg) throw new SqlError('Aggregatfunktionen dürfen nicht ineinander verschachtelt werden.', null, e.pos);
+        if (e.a) bindExpr(e.a, scope, mode, true);
+        return;
+      case 'sub': case 'exists': case 'insub':
+        if (e.a) bindExpr(e.a, scope, mode, inAgg);
+        bindSelect(e.q, scope);
+        if (e.k !== 'exists' && e.q.cols.length !== 1)
+          throw new SqlError(`Die Unterabfrage liefert ${e.q.cols.length} Spalten, erlaubt ist hier genau eine.`, 'Wähle in der Unterabfrage nur eine Spalte aus, z. B. SELECT MAX(Hoehe) …');
+        return;
+      case 'like':
+        if (e.b.k === 'lit' && typeof e.b.v === 'string' && e.b.v.includes('*') && !e.b.v.includes('%'))
+          warnings.push(`Bei LIKE ist der Platzhalter für beliebig viele Zeichen das Prozentzeichen %, nicht *. Beispiel: Berg LIKE 'M%'.`);
+        break;
+      case 'cmp':
+        if (e.op === '=' && e.b.k === 'lit' && typeof e.b.v === 'string' && /[%_]/.test(e.b.v))
+          warnings.push(`Die Platzhalter % und _ funktionieren nur mit LIKE, nicht mit =. Beispiel: Berg LIKE 'M%'.`);
+        break;
+    }
+    for (const c of [e.a, e.b, e.lo, e.hi, ...(e.list || []), ...(e.args || [])]) if (c) bindExpr(c, scope, mode, inAgg);
+  }
+  function bindSelect(q, parent) {
+    const scope = { froms: [], parent };
+    for (const f of q.from) {
+      const tb = TABLES[f.name.toLowerCase()];
+      if (!tb) {
+        const names = Object.values(TABLES).map(t => t.name), s = closest(f.name, names);
+        throw new SqlError(`Die Tabelle „${f.name}“ gibt es nicht.`, s ? `Meintest du ${s}?` : `Die Tabelle heißt ${names.join(', ')}.`, f.pos);
+      }
+      if (scope.froms.some(x => x.alias.toLowerCase() === f.alias.toLowerCase()))
+        throw new SqlError(`Der Name „${f.alias}“ steht in FROM doppelt.`, 'Gib den Tabellen mit AS verschiedene Namen, z. B. FROM Erstbesteigung AS a, Erstbesteigung AS b.', f.pos);
+      f.tb = tb; scope.froms.push(f);
+    }
+    const aliases = q.items.filter(i => i.alias).map(i => i.alias);
+    for (const f of q.from) if (f.on) bindExpr(f.on, scope, { clause: 'ON', aliases });
+    if (q.where) bindExpr(q.where, scope, { clause: 'WHERE', aliases });
+    const items = [];
+    for (const it of q.items) {
+      if (!it.star) { items.push(it); continue; }
+      if (!scope.froms.length) throw new SqlError('SELECT * braucht eine Tabelle.', 'Ergänze FROM Erstbesteigung.');
+      const fs = it.table ? scope.froms.filter(f => f.alias.toLowerCase() === it.table.toLowerCase()) : scope.froms;
+      if (!fs.length) throw new SqlError(`„${it.table}“ ist keine Tabelle in FROM.`, null, it.pos);
+      for (const f of fs) for (const c of f.tb.cols) items.push({ e: { k: 'col', table: f.alias, name: c }, alias: null, src: c });
+    }
+    q.cols = items;
+    q.grouped = q.group.length > 0 || !!q.having || items.some(i => hasAgg(i.e)) || q.order.some(o => hasAgg(o.e));
+    for (const g of q.group) bindExpr(g, scope, { clause: 'GROUP BY', aliases });
+    const gkeys = new Set(q.group.filter(g => g.k === 'col' && g.ref.depth === 0).map(g => g.ref.alias + '.' + g.ref.col));
+    const mode = { clause: 'SELECT', grouped: q.grouped, gkeys, hasGroup: q.group.length > 0 };
+    for (const it of items) {
+      bindExpr(it.e, scope, mode);
+      it.label = it.alias || (it.e.k === 'col' ? it.e.ref.col : it.src);
+    }
+    if (q.having) bindExpr(q.having, scope, { ...mode, clause: 'HAVING' });
+    for (const o of q.order) {
+      if (o.e.k === 'lit' && typeof o.e.v === 'number') {
+        const n = o.e.v;
+        if (!Number.isInteger(n) || n < 1 || n > items.length)
+          throw new SqlError(`ORDER BY ${n}: Das Ergebnis hat keine ${n}. Spalte.`, `Gültig sind hier die Nummern 1 bis ${items.length}.`);
+        o.out = n - 1; continue;
+      }
+      if (o.e.k === 'col' && !o.e.table) {
+        const idx = items.findIndex(i => i.alias && i.alias.toLowerCase() === o.e.name.toLowerCase());
+        if (idx >= 0) { o.out = idx; continue; }
+      }
+      bindExpr(o.e, scope, { ...mode, clause: 'ORDER BY' });
+    }
+    return scope;
+  }
+
+  /* ---------- Auswertung ---------- */
+  const NUMRE = /^\s*-?\d+(\.\d+)?\s*$/;
+  function toNum(v) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    if (typeof v === 'string' && NUMRE.test(v)) return Number(v);
+    return null;
+  }
+  function num(v, ctx) {
+    const n = toNum(v);
+    if (n !== null) return n;
+    throw new SqlError(`Mit dem Text „${v}“ kann man nicht rechnen.`,
+      ctx ? `${ctx}() funktioniert nur mit Zahlenspalten wie Hoehe oder Jahr. Zum Zählen verwende COUNT().` : 'Rechenzeichen wie + − * / funktionieren nur mit Zahlen. Texte verbindest du mit CONCAT(…) oder ||.');
+  }
+  function cmpVals(a, b) {
+    if (typeof a === 'number' || typeof b === 'number' || typeof a === 'boolean' || typeof b === 'boolean') {
+      const na = toNum(a), nb = toNum(b);
+      if (na !== null && nb !== null) return na - nb;
+    }
+    return String(a).localeCompare(String(b), 'de', { sensitivity: 'accent' });
+  }
+  function ordCmp(a, b) {
+    if (a == null) return b == null ? 0 : -1;
+    if (b == null) return 1;
+    return cmpVals(a, b);
+  }
+  const keyOf = v => typeof v === 'string' ? 's' + v.toLowerCase() : typeof v === 'boolean' ? 'n' + (+v) : v == null ? 'null' : 'n' + v;
+  function truthy(v) {
+    if (v == null) return null;
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v !== 0;
+    throw new SqlError(`Der Text „${v}“ ist keine Bedingung.`,
+      `Eine Bedingung braucht immer einen Vergleich. Statt Land = 'Nepal' OR 'Pakistan' schreibe Land = 'Nepal' OR Land = 'Pakistan' – oder kürzer Land IN ('Nepal', 'Pakistan').`);
+  }
+  const likeCache = new Map();
+  function likeRe(pat) {
+    if (!likeCache.has(pat)) {
+      const r = pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
+      likeCache.set(pat, new RegExp('^' + r + '$', 'is'));
+    }
+    return likeCache.get(pat);
+  }
+  function ev(e, env, stack, grp) {
+    const E = x => ev(x, env, stack, grp);
+    switch (e.k) {
+      case 'lit': return e.v;
+      case 'col': {
+        const src = e.ref.depth === 0 ? env : stack[e.ref.depth - 1];
+        const v = src && src[e.ref.alias] ? src[e.ref.alias][e.ref.col] : undefined;
+        return v === undefined ? null : v;
+      }
+      case 'neg': { const v = E(e.a); return v == null ? null : -num(v); }
+      case 'bin': {
+        const a = E(e.a), b = E(e.b);
+        if (a == null || b == null) return null;
+        if (e.op === '||') return String(a) + String(b);
+        const x = num(a), y = num(b);
+        switch (e.op) {
+          case '+': return x + y; case '-': return x - y; case '*': return x * y;
+          case '/': return y === 0 ? null : x / y;
+          case '%': return y === 0 ? null : x % y;
+        }
+      }
+      case 'cmp': {
+        const a = E(e.a), b = E(e.b);
+        if (a == null || b == null) return null;
+        const c = cmpVals(a, b);
+        return { '=': c === 0, '<>': c !== 0, '<': c < 0, '>': c > 0, '<=': c <= 0, '>=': c >= 0 }[e.op];
+      }
+      case 'and': {
+        const x = truthy(E(e.a)); if (x === false) return false;
+        const y = truthy(E(e.b)); if (y === false) return false;
+        return x === null || y === null ? null : true;
+      }
+      case 'or': {
+        const x = truthy(E(e.a)); if (x === true) return true;
+        const y = truthy(E(e.b)); if (y === true) return true;
+        return x === null || y === null ? null : false;
+      }
+      case 'not': { const x = truthy(E(e.a)); return x === null ? null : !x; }
+      case 'like': { const a = E(e.a), b = E(e.b); if (a == null || b == null) return null; return likeRe(String(b)).test(String(a)); }
+      case 'between': {
+        const v = E(e.a), lo = E(e.lo), hi = E(e.hi);
+        if (v == null || lo == null || hi == null) return null;
+        return cmpVals(v, lo) >= 0 && cmpVals(v, hi) <= 0;
+      }
+      case 'in': case 'insub': {
+        const v = E(e.a); if (v == null) return null;
+        const list = e.k === 'in' ? e.list.map(E) : exec(e.q, [env, ...stack]).rows.map(r => r[0]);
+        let hasNull = false;
+        for (const x of list) { if (x == null) { hasNull = true; continue; } if (cmpVals(v, x) === 0) return true; }
+        return hasNull ? null : false;
+      }
+      case 'sub': {
+        const r = exec(e.q, [env, ...stack]);
+        if (r.rows.length > 1) throw new SqlError(`Die Unterabfrage liefert ${r.rows.length} Zeilen, erwartet wird hier genau ein Wert.`, 'Wenn du mit mehreren Werten vergleichen willst, verwende IN statt =.');
+        return r.rows.length ? r.rows[0][0] : null;
+      }
+      case 'exists': return exec(e.q, [env, ...stack]).rows.length > 0;
+      case 'isnull': { const r = E(e.a) == null; return e.neg ? !r : r; }
+      case 'agg': {
+        const g = grp || [];
+        if (e.star) return g.length;
+        let vals = g.map(en => ev(e.a, en, stack, null)).filter(v => v != null);
+        if (e.distinct) { const s = new Set(); vals = vals.filter(v => { const k = keyOf(v); if (s.has(k)) return false; s.add(k); return true; }); }
+        switch (e.fn) {
+          case 'COUNT': return vals.length;
+          case 'SUM': return vals.length ? vals.reduce((s, v) => s + num(v, 'SUM'), 0) : null;
+          case 'AVG': return vals.length ? vals.reduce((s, v) => s + num(v, 'AVG'), 0) / vals.length : null;
+          case 'MIN': return vals.length ? vals.reduce((m, v) => ordCmp(v, m) < 0 ? v : m) : null;
+          case 'MAX': return vals.length ? vals.reduce((m, v) => ordCmp(v, m) > 0 ? v : m) : null;
+        }
+      }
+      case 'fn': {
+        const a = e.args.map(E);
+        if (e.fn === 'CONCAT') return a.some(v => v == null) ? null : a.map(v => typeof v === 'boolean' ? +v : v).join('');
+        if (a[0] == null) return null;
+        switch (e.fn) {
+          case 'UPPER': case 'UCASE': return String(a[0]).toUpperCase();
+          case 'LOWER': case 'LCASE': return String(a[0]).toLowerCase();
+          case 'LENGTH': return [...String(a[0])].length;
+          case 'ABS': return Math.abs(num(a[0]));
+          case 'ROUND': { const n = a.length > 1 ? num(a[1]) : 0, f = 10 ** n, x = num(a[0]); return Math.sign(x) * Math.round(Math.abs(x) * f) / f; }
+          case 'SUBSTR': case 'SUBSTRING': {
+            const s = [...String(a[0])], st = num(a[1]), start = st > 0 ? st - 1 : st < 0 ? Math.max(0, s.length + st) : 0;
+            return s.slice(start, a.length > 2 ? start + Math.max(0, num(a[2])) : undefined).join('');
+          }
+        }
+      }
+    }
+    throw new SqlError('Interner Fehler bei der Auswertung.');
+  }
+  function exec(q, stack) {
+    let rows = [{}];
+    for (const f of q.from) {
+      const nr = [];
+      for (const env of rows) for (const r of f.tb.rows) {
+        const e2 = { ...env, [f.alias]: r };
+        if (!f.on || truthy(ev(f.on, e2, stack, null)) === true) nr.push(e2);
+      }
+      rows = nr;
+    }
+    if (q.where) rows = rows.filter(env => truthy(ev(q.where, env, stack, null)) === true);
+    let outs;
+    if (q.grouped) {
+      let groups;
+      if (q.group.length) {
+        const m = new Map();
+        for (const env of rows) {
+          const k = JSON.stringify(q.group.map(g => keyOf(ev(g, env, stack, null))));
+          if (!m.has(k)) m.set(k, []);
+          m.get(k).push(env);
+        }
+        groups = [...m.values()];
+      } else groups = [rows];
+      if (q.having) groups = groups.filter(g => truthy(ev(q.having, g[0] || {}, stack, g)) === true);
+      outs = groups.map(g => ({ env: g[0] || {}, grp: g, vals: q.cols.map(c => ev(c.e, g[0] || {}, stack, g)) }));
+    } else outs = rows.map(env => ({ env, grp: null, vals: q.cols.map(c => ev(c.e, env, stack, null)) }));
+    if (q.order.length) {
+      for (const o of outs) o.keys = q.order.map(x => x.out != null ? o.vals[x.out] : ev(x.e, o.env, stack, o.grp));
+      outs.sort((a, b) => {
+        for (let i = 0; i < q.order.length; i++) { const c = ordCmp(a.keys[i], b.keys[i]); if (c) return q.order[i].desc ? -c : c; }
+        return 0;
+      });
+    }
+    if (q.distinct) {
+      const seen = new Set();
+      outs = outs.filter(o => { const k = JSON.stringify(o.vals.map(keyOf)); if (seen.has(k)) return false; seen.add(k); return true; });
+    }
+    let res = outs.map(o => o.vals.map(v => typeof v === 'boolean' ? +v : v));
+    const off = q.offset || 0;
+    res = q.limit != null ? res.slice(off, off + q.limit) : res.slice(off);
+    return { columns: q.cols.map(c => c.label), rows: res };
+  }
+
+  function run(src) {
+    warnings = [];
+    const q = parse(src);
+    bindSelect(q, null);
+    const r = exec(q, []);
+    r.warnings = [...new Set(warnings)];
+    if (!r.rows.length && /=\s*['"„‚‘“]/.test(src) && !r.warnings.length)
+      r.warnings.push('Kein Treffer? Achte bei Texten auf die genaue Schreibweise, z. B. \'Himalaya\' oder \'Nepal/Indien\'.');
+    return r;
+  }
+
+  return { run, SqlError, COLS, TYPES, DATA, TABLE: 'Erstbesteigung' };
+})();
+
+</script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = v => typeof v === 'number' && !Number.isInteger(v) ? String(Number(v.toFixed(4))) : String(v);
+  const isNum = v => typeof v === 'number';
+
+  function tableHtml(cols, rows, sub) {
+    const numCol = cols.map((_, i) => rows.length > 0 && rows.every(r => r[i] == null || isNum(r[i])) && rows.some(r => isNum(r[i])));
+    const head = cols.map((c, i) => `<th class="${numCol[i] ? 'n' : ''}">${esc(c)}${sub && sub[i] ? `<small>${esc(sub[i])}</small>` : ''}</th>`).join('');
+    const body = rows.map(r => '<tr>' + r.map((v, i) =>
+      v == null ? '<td class="null">NULL</td>' : `<td class="${numCol[i] ? 'n' : ''}">${esc(fmt(v))}</td>`).join('') + '</tr>').join('');
+    return `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  }
+
+  // Grundtabelle
+  $('base').innerHTML = tableHtml(SQL.COLS, SQL.DATA, SQL.COLS.map(c => c === 'Hoehe' ? 'Zahl · in m' : SQL.TYPES[c]));
+  $('tblmeta').textContent = `${SQL.DATA.length} Datensätze · ${SQL.COLS.length} Spalten`;
+  $('colnames').innerHTML = SQL.COLS.map(c => `<code>${c}</code>`).join(', ');
+
+  // Bergkette aus den echten Höhen
+  {
+    const W = 1200, H = 130, n = SQL.DATA.length, step = W / (n - 1), max = 8848;
+    const peaks = SQL.DATA.map((r, i) => ({ x: i * step + (i % 2 ? 14 : -10), h: 28 + (r[1] / max) * 92, name: r[0], m: r[1] }));
+    let back = '', front = '';
+    peaks.forEach((p, i) => {
+      const w = step * (0.95 + (p.h / 120) * 0.55), top = H - p.h, lx = p.x - w / 2, rx = p.x + w / 2;
+      const tip = `${p.x},${top}`;
+      const poly = `${lx},${H} ${p.x - w * .18},${top + p.h * .38} ${tip} ${p.x + w * .2},${top + p.h * .42} ${rx},${H}`;
+      const shade = `${p.x},${top} ${p.x + w * .2},${top + p.h * .42} ${rx},${H} ${p.x + 6},${H}`;
+      const snow = p.m > 5000 ? `<polygon points="${p.x - w * .09},${top + p.h * .19} ${tip} ${p.x + w * .1},${top + p.h * .21} ${p.x + w * .03},${top + p.h * .16} ${p.x - w * .03},${top + p.h * .22}" fill="var(--snow)" opacity=".92"/>` : '';
+      const g = `<g><title>${esc(p.name)} · ${p.m} m</title><polygon points="${poly}" fill="var(--band2)"/><polygon points="${shade}" fill="#000" opacity=".14"/>${snow}</g>`;
+      (i % 2 ? back : front) && null;
+      front += g;
+    });
+    $('ridge').innerHTML = front + `<rect x="0" y="${H - 2}" width="${W}" height="3" fill="var(--bg)"/>`;
+    $('ridge').insertAdjacentHTML('beforeend', `<path d="M0 ${H} L0 ${H - 6} Q 300 ${H - 14} 600 ${H - 8} T 1200 ${H - 6} L1200 ${H} Z" fill="var(--bg)"/>`);
+  }
+
+  // Verlauf (nur in diesem Browser)
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let hist = store.get('sqlw-hist', []);
+  function drawHist() {
+    $('history').innerHTML = hist.length
+      ? hist.map((h, i) => `<button type="button" class="chip" data-h="${i}" title="${esc(h)}">${esc(h.replace(/\s+/g, ' '))}</button>`).join('')
+      : '<span class="empty">Hier erscheinen deine letzten Abfragen.</span>';
+  }
+  $('history').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-h]'); if (!b) return;
+    $('sql').value = hist[+b.dataset.h]; run();
+  });
+
+  function caret(src, pos) {
+    if (pos == null) return '';
+    const before = src.slice(0, pos), lineNo = before.split('\n').length, col = pos - before.lastIndexOf('\n') - 1;
+    const line = src.split('\n')[lineNo - 1];
+    return `<pre>${esc(line)}\n<span class="car">${' '.repeat(col)}^</span></pre><p style="font-size:14px;color:var(--muted)">Zeile ${lineNo}, Zeichen ${col + 1}</p>`;
+  }
+
+  function run() {
+    const src = $('sql').value;
+    const out = $('out');
+    try {
+      const r = SQL.run(src);
+      const t = src.trim();
+      hist = [t, ...hist.filter(h => h !== t)].slice(0, 10); store.set('sqlw-hist', hist); drawHist();
+      $('resmeta').innerHTML = `<span class="status">${r.rows.length} ${r.rows.length === 1 ? 'Zeile' : 'Zeilen'} · ${r.columns.length} ${r.columns.length === 1 ? 'Spalte' : 'Spalten'}</span>`;
+      const warn = r.warnings.map(w => `<div class="msg warn"><strong>Hinweis</strong><p>${esc(w)}</p></div>`).join('');
+      out.innerHTML = warn + (r.rows.length
+        ? `<div class="scroll"><table>${tableHtml(r.columns, r.rows)}</table></div>`
+        : `<div class="scroll"><table>${tableHtml(r.columns, [])}</table></div><p class="empty">Die Abfrage ist korrekt, aber keine Zeile erfüllt die Bedingung.</p>`);
+    } catch (e) {
+      if (!(e instanceof SQL.SqlError)) console.error(e);
+      $('resmeta').textContent = '';
+      const msg = e instanceof SQL.SqlError ? e.message : 'Unerwarteter Fehler bei der Auswertung.';
+      out.innerHTML = `<div class="msg err" role="alert"><strong>Fehler in der Abfrage</strong><p>${esc(msg)}</p>${e.hint ? `<p><b>Tipp:</b> ${esc(e.hint)}</p>` : ''}${caret(src, e.pos)}</div>`;
+    }
+    out.classList.remove('pulse'); void out.offsetWidth; out.classList.add('pulse');
+  }
+
+  $('run').addEventListener('click', run);
+  $('clear').addEventListener('click', () => { $('sql').value = ''; $('sql').focus(); });
+  $('sql').addEventListener('keydown', ev => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); run(); }
+    else if (ev.key === 'Tab' && !ev.shiftKey) {
+      ev.preventDefault();
+      const t = ev.target, s = t.selectionStart;
+      t.setRangeText('  ', s, t.selectionEnd, 'end');
+    }
+  });
+
+  drawHist();
+  $('out').innerHTML = '<p class="empty">Gib oben eine Abfrage ein und klicke auf „Abfrage ausführen“.</p>';
+}
+</script>
+</body>
+</html>

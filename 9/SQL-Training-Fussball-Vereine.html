@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL-Training Vereine</title>
+<meta name="claude:search" content="Übungs-Web-App für den Informatikunterricht: Schülerinnen und Schüler schreiben SQL-Abfragen zur Tabelle Verein mit europäischen Fußballvereinen. 30 Aufgaben in zufälliger Reihenfolge zu SELECT, WHERE, AND, OR, DISTINCT, ORDER BY, LIKE, Berechnungen und AS werden automatisch geprüft, mit Hinweisen bei Fehlern. Grünes Spielfeld-Design mit Tabellenausschnitt, Aufgabenkarte und SQL-Eingabefeld.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, Unterricht – ruhig und ermutigend
+   IDEA: Spielfeld + Anzeigetafel: Tabelle als Aufstellung, Aufgabe als Taktiktafel
+   PICTURE: die Übung selbst – Tabellenausschnitt oben, Aufgabenkarte darunter
+   COLOUR and TYPE: Rasengrün, Kreideweiß, Flutlicht-Gelb als Akzent; Barlow Condensed + Barlow, Mono für SQL
+   LAYOUT: eine Spalte bis 1100px, Bänder in voller Breite */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0f1712);--panel:light-dark(#fff,#16221a);--ink:light-dark(#13201a,#e8efe9);--mute:light-dark(#5a6b61,#9fb2a6);--line:light-dark(#d9e1db,#2a3a30);--pitch:#176b3a;--pitch2:#1f7d45;--chalk:#f5f8f2;--acc:#f2c230;--ok:light-dark(#137a3c,#5fd48c);--okbg:light-dark(#e5f5ea,#173323);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fcebea,#3a1c1a);--code:light-dark(#f0f3ef,#0b120e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pitch);color:var(--chalk);position:relative;overflow:hidden;padding-bottom:clamp(20px,3vw,32px)}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 80px,rgba(255,255,255,.05) 80px 160px);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-90px;top:50%;width:240px;height:240px;border:3px solid rgba(255,255,255,.22);border-radius:50%;transform:translateY(-50%);pointer-events:none}
+.hero .wrap{position:relative;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(34px,5vw,50px)}
+.hero p{margin:6px 0 0;color:rgba(245,248,242,.85);max-width:60ch}
+.score{display:flex;gap:10px;align-items:center;font-family:"Barlow Condensed",sans-serif}
+.score b{background:#0c2416;color:var(--acc);font-size:32px;padding:4px 14px;border-radius:8px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.score span{font-size:17px;line-height:1.15}
+.bar{position:relative;height:8px;background:rgba(0,0,0,.25);border-radius:99px;margin-top:18px;max-width:1100px;margin-inline:auto}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:99px;width:0;transition:width .4s}
+</style>
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>SQL-Training: Tabelle Verein</h1>
+      <p>Schau dir die Tabelle an, lies die Aufgabe und schreibe eine passende SQL-Abfrage. Die App prüft dein Ergebnis sofort.</p>
+    </div>
+    <div class="score" aria-live="polite"><b id="solvedNum">0</b><span>von 30<br>gelöst</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+</header>
+
+<style>
+.tbl-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.tbl-head h2{font-size:30px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.cols li{font:13px "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.cols li em{font-style:normal;color:var(--mute)}
+.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:440px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--pitch2);color:var(--chalk);font:600 13px "JetBrains Mono",monospace;z-index:1}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even) td{background:light-dark(#f7faf7,#1a271f)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="band" aria-labelledby="tblTitle">
+  <div class="wrap">
+    <div class="tbl-head">
+      <h2 id="tblTitle">Tabelle <code>Verein</code></h2>
+      <button id="toggleRows" type="button">Alle 25 Zeilen zeigen</button>
+    </div>
+    <ul class="cols" aria-label="Spalten der Tabelle">
+      <li>verein_id <em>INT</em></li><li>name <em>TEXT</em></li><li>land <em>TEXT</em></li><li>stadt <em>TEXT</em></li><li>liga <em>TEXT</em></li><li>gruendungsjahr <em>INT</em></li><li>stadion <em>TEXT</em></li><li>stadion_kapazitaet <em>INT</em></li><li>trainer <em>TEXT</em></li>
+    </ul>
+    <div class="tablebox scroll"><table id="dataTable"></table></div>
+    <p class="note">Trainer: Stand Dezember 2026. Stadionkapazitäten sind Richtwerte.</p>
+  </div>
+</section>
+
+<style>
+.task{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.task-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:14px 20px;background:light-dark(#e8f1ea,#1b2b21);border-bottom:1px solid var(--line)}
+.task-top h2{font-size:24px}
+.tag{font-size:13px;font-weight:600;background:var(--pitch);color:var(--chalk);padding:3px 10px;border-radius:99px}
+.tag.done{background:var(--acc);color:#1b1a0e}
+.task-body{padding:20px}
+.q{font-size:clamp(18px,2.2vw,21px);font-weight:500;margin:0 0 16px;max-width:70ch}
+textarea{width:100%;min-height:120px;resize:vertical;font:16px/1.5 "JetBrains Mono",monospace;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.primary{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}
+.primary:hover{background:var(--pitch2)}
+.kbd{font-size:13px;color:var(--mute)}
+.fb{margin-top:16px;border-radius:10px;padding:14px 16px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg);color:var(--ok);border:1px solid currentColor}
+.fb.bad{background:var(--badbg);color:var(--bad);border:1px solid currentColor}
+.fb.info{background:var(--code);border:1px solid var(--line)}
+.fb strong{display:block;font-size:17px;margin-bottom:2px}
+.fb p{margin:4px 0 0;color:var(--ink)}
+.fb pre{margin:8px 0 0;background:var(--panel);padding:10px 12px;border-radius:8px;font:14px "JetBrains Mono",monospace;color:var(--ink)}
+.res{margin-top:16px}
+.res h3{font:600 15px Barlow,sans-serif;margin:0 0 6px;color:var(--mute)}
+.res .tablebox{max-height:300px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.dots button{min-height:34px;min-width:34px;padding:0;font-size:13px;border-radius:8px}
+.dots button.cur{outline:2px solid var(--pitch);outline-offset:1px}
+.dots button.done{background:var(--acc);border-color:var(--acc);color:#1b1a0e}
+.loading{color:var(--mute)}
+</style>
+<section class="band" style="padding-top:0" aria-labelledby="taskTitle">
+  <div class="wrap">
+    <div class="task">
+      <div class="task-top">
+        <h2 id="taskTitle">Aufgabe 1 von 30</h2>
+        <span class="tag" id="taskTag">SELECT</span>
+      </div>
+      <div class="task-body">
+        <p class="q" id="question">Die Datenbank wird geladen …</p>
+        <label for="sql" class="kbd">Deine SQL-Abfrage</label>
+        <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SELECT … FROM Verein …"></textarea>
+        <div class="actions">
+          <button class="primary" id="check" type="button" disabled>Abfrage abschicken</button>
+          <button id="hintBtn" type="button">Tipp</button>
+          <button id="solBtn" type="button" hidden>Lösung zeigen</button>
+          <span class="kbd">Strg + Enter schickt ab</span>
+        </div>
+        <div class="fb" id="fb" role="status" aria-live="polite"></div>
+        <div class="res" id="res"></div>
+        <div class="nav">
+          <button id="prev" type="button">← Vorherige</button>
+          <button id="shuffle" type="button">Neu mischen</button>
+          <button id="next" type="button">Nächste →</button>
+        </div>
+        <div class="dots" id="dots" aria-label="Alle Aufgaben"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/*DATA-START*/
+const COLS=["verein_id","name","land","stadt","liga","gruendungsjahr","stadion","stadion_kapazitaet","trainer"];
+const ROWS=[
+[1,"FC Bayern München","Deutschland","München","Bundesliga",1900,"Allianz Arena",75024,"Vincent Kompany"],
+[2,"Borussia Dortmund","Deutschland","Dortmund","Bundesliga",1909,"Signal Iduna Park",81365,"Niko Kovač"],
+[3,"Bayer 04 Leverkusen","Deutschland","Leverkusen","Bundesliga",1904,"BayArena",30210,"Carles Martínez Novell"],
+[4,"VfB Stuttgart","Deutschland","Stuttgart","Bundesliga",1893,"MHPArena",60449,"Sebastian Hoeneß"],
+[5,"Hamburger SV","Deutschland","Hamburg","Bundesliga",1887,"Volksparkstadion",57000,"Merlin Polzin"],
+[6,"Arsenal FC","England","London","Premier League",1886,"Emirates Stadium",60704,"Mikel Arteta"],
+[7,"Manchester City","England","Manchester","Premier League",1880,"Etihad Stadium",61000,"Enzo Maresca"],
+[8,"Liverpool FC","England","Liverpool","Premier League",1892,"Anfield",61276,"Andoni Iraola"],
+[9,"Chelsea FC","England","London","Premier League",1905,"Stamford Bridge",40343,"Xabi Alonso"],
+[10,"Manchester United","England","Manchester","Premier League",1878,"Old Trafford",74197,"Mauricio Pochettino"],
+[11,"Real Madrid","Spanien","Madrid","La Liga",1902,"Santiago Bernabéu",83186,"José Mourinho"],
+[12,"FC Barcelona","Spanien","Barcelona","La Liga",1899,"Camp Nou",105000,"Hansi Flick"],
+[13,"Atlético Madrid","Spanien","Madrid","La Liga",1903,"Metropolitano",70460,"Diego Simeone"],
+[14,"Inter Mailand","Italien","Mailand","Serie A",1908,"San Siro",75710,"Cristian Chivu"],
+[15,"AC Mailand","Italien","Mailand","Serie A",1899,"San Siro",75710,"Ruben Amorim"],
+[16,"Juventus Turin","Italien","Turin","Serie A",1897,"Allianz Stadium",41507,"Luciano Spalletti"],
+[17,"SSC Neapel","Italien","Neapel","Serie A",1926,"Stadio Diego Armando Maradona",54726,"Massimiliano Allegri"],
+[18,"AS Rom","Italien","Rom","Serie A",1927,"Stadio Olimpico",70634,"Gian Piero Gasperini"],
+[19,"Lazio Rom","Italien","Rom","Serie A",1900,"Stadio Olimpico",70634,"Gennaro Gattuso"],
+[20,"Paris Saint-Germain","Frankreich","Paris","Ligue 1",1970,"Parc des Princes",47929,"Luis Enrique"],
+[21,"Olympique Lyon","Frankreich","Lyon","Ligue 1",1950,"Groupama Stadium",59186,"Carlos Vicens"],
+[22,"AS Monaco","Monaco","Monaco","Ligue 1",1924,"Stade Louis II",18523,"Filipe Luís"],
+[23,"FC Porto","Portugal","Porto","Primeira Liga",1893,"Estádio do Dragão",50033,"Francesco Farioli"],
+[24,"Benfica Lissabon","Portugal","Lissabon","Primeira Liga",1904,"Estádio da Luz",64642,"Marco Silva"],
+[25,"PSV Eindhoven","Niederlande","Eindhoven","Eredivisie",1913,"Philips Stadion",35000,"Peter Bosz"]
+];
+// order: Spaltenpositionen (im Ergebnis), deren Reihenfolge geprüft wird. alias: Spaltennamen, die mit AS vergeben werden müssen. loose: Division (ganzzahlig oder Kommazahl ok)
+const TASKS=[
+{id:1,tag:"SELECT *",q:"Gib alle Spalten und alle Zeilen der Tabelle Verein aus.",sql:"SELECT * FROM Verein",hint:"Mit dem Stern * wählst du alle Spalten auf einmal aus."},
+{id:2,tag:"SELECT",q:"Gib den Namen und die Stadt aller Vereine aus.",sql:"SELECT name, stadt FROM Verein",hint:"Schreibe die gewünschten Spalten mit Komma getrennt hinter SELECT."},
+{id:3,tag:"SELECT",q:"Gib den Namen, die Liga und den Trainer aller Vereine aus.",sql:"SELECT name, liga, trainer FROM Verein",hint:"Drei Spalten, durch Kommas getrennt, dann FROM Verein."},
+{id:4,tag:"DISTINCT",q:"Gib alle Länder aus, die in der Tabelle vorkommen – jedes Land nur einmal.",sql:"SELECT DISTINCT land FROM Verein",hint:"Doppelte Einträge entfernst du mit DISTINCT direkt nach SELECT."},
+{id:5,tag:"DISTINCT",q:"Welche Ligen gibt es in der Tabelle? Gib jede Liga nur einmal aus.",sql:"SELECT DISTINCT liga FROM Verein",hint:"Gleiches Prinzip wie bei den Ländern: SELECT DISTINCT spalte FROM …"},
+{id:6,tag:"DISTINCT",q:"Manche Vereine teilen sich ein Stadion. Gib alle Stadien ohne Doppelungen aus.",sql:"SELECT DISTINCT stadion FROM Verein",hint:"Die Spalte heißt stadion. Ohne DISTINCT tauchen San Siro und Stadio Olimpico doppelt auf."},
+{id:7,tag:"WHERE",q:"Gib alle Spalten der Vereine aus Italien aus.",sql:"SELECT * FROM Verein WHERE land = 'Italien'",hint:"Filtere mit WHERE land = '…'. Texte stehen in einfachen Anführungszeichen."},
+{id:8,tag:"WHERE",q:"Gib die Namen aller Vereine aus, die vor 1900 gegründet wurden.",sql:"SELECT name FROM Verein WHERE gruendungsjahr < 1900",hint:"„vor 1900“ heißt: kleiner als 1900. Zahlen schreibst du ohne Anführungszeichen."},
+{id:9,tag:"WHERE",q:"Gib Name, Stadion und Stadionkapazität der Vereine aus, deren Stadion mehr als 70000 Plätze hat.",sql:"SELECT name, stadion, stadion_kapazitaet FROM Verein WHERE stadion_kapazitaet > 70000",hint:"Die Spalte heißt stadion_kapazitaet. „mehr als“ ist das Zeichen >."},
+{id:10,tag:"WHERE",q:"Welcher Verein wird von Luis Enrique trainiert? Gib nur den Namen des Vereins aus.",sql:"SELECT name FROM Verein WHERE trainer = 'Luis Enrique'",hint:"Ausgegeben wird name, gefiltert wird über die Spalte trainer."},
+{id:11,tag:"AS",q:"Gib den Namen als „verein“ und den Trainer als „coach“ aus.",sql:"SELECT name AS verein, trainer AS coach FROM Verein",alias:["verein","coach"],hint:"Mit AS gibst du einer Spalte im Ergebnis einen neuen Namen: spalte AS neuer_name."},
+{id:12,tag:"AND",q:"Gib die Namen der deutschen Vereine aus, die nach 1900 gegründet wurden.",sql:"SELECT name FROM Verein WHERE land = 'Deutschland' AND gruendungsjahr > 1900",hint:"Zwei Bedingungen, die beide erfüllt sein müssen, verbindest du mit AND. „nach 1900“ schließt 1900 selbst aus."},
+{id:13,tag:"AND",q:"Gib Name und Stadionkapazität der Premier-League-Vereine aus, deren Stadion weniger als 60000 Plätze hat.",sql:"SELECT name, stadion_kapazitaet FROM Verein WHERE liga = 'Premier League' AND stadion_kapazitaet < 60000",hint:"Bedingung 1: liga = 'Premier League'. Bedingung 2: Kapazität < 60000. Beide mit AND verbinden."},
+{id:14,tag:"AND",q:"Gib die Namen der Vereine aus, deren Stadion mindestens 50000 und höchstens 60000 Plätze hat.",sql:"SELECT name FROM Verein WHERE stadion_kapazitaet >= 50000 AND stadion_kapazitaet <= 60000",hint:"„mindestens“ heißt >=, „höchstens“ heißt <=. Die Spalte musst du in beiden Bedingungen nennen."},
+{id:15,tag:"OR",q:"Gib Name und Land aller Vereine aus Spanien oder Portugal aus.",sql:"SELECT name, land FROM Verein WHERE land = 'Spanien' OR land = 'Portugal'",hint:"Es reicht, wenn eine der beiden Bedingungen stimmt: OR. Wiederhole land = … nach dem OR."},
+{id:16,tag:"OR",q:"Gib die Namen aller Vereine aus, die in London oder Manchester spielen.",sql:"SELECT name FROM Verein WHERE stadt = 'London' OR stadt = 'Manchester'",hint:"Gefiltert wird nach der Spalte stadt – zwei Bedingungen mit OR."},
+{id:17,tag:"OR",q:"Gib Name und Gründungsjahr der Vereine aus, die vor 1890 oder nach 1925 gegründet wurden.",sql:"SELECT name, gruendungsjahr FROM Verein WHERE gruendungsjahr < 1890 OR gruendungsjahr > 1925",hint:"Zwei Vergleiche mit derselben Spalte, verbunden mit OR."},
+{id:18,tag:"AND / OR",q:"Gib die Namen der Vereine aus Italien oder Spanien aus, deren Stadion mehr als 70000 Plätze hat.",sql:"SELECT name FROM Verein WHERE (land = 'Italien' OR land = 'Spanien') AND stadion_kapazitaet > 70000",hint:"AND bindet stärker als OR. Setze die OR-Bedingung in Klammern: (… OR …) AND …"},
+{id:19,tag:"ORDER BY",q:"Gib Name und Stadionkapazität aller Vereine aus – sortiert vom größten zum kleinsten Stadion.",sql:"SELECT name, stadion_kapazitaet FROM Verein ORDER BY stadion_kapazitaet DESC",order:[1],hint:"ORDER BY spalte sortiert aufsteigend. Für absteigend hängst du DESC an."},
+{id:20,tag:"ORDER BY",q:"Gib Name und Gründungsjahr aller Vereine aus, sortiert vom ältesten zum jüngsten Verein.",sql:"SELECT name, gruendungsjahr FROM Verein ORDER BY gruendungsjahr",order:[1],hint:"Ältester Verein = kleinstes Gründungsjahr. Aufsteigend ist Standard (ASC)."},
+{id:21,tag:"ORDER BY",q:"Gib die Namen aller Vereine alphabetisch sortiert aus.",sql:"SELECT name FROM Verein ORDER BY name",order:[0],hint:"Sortiere nach der Spalte name. ORDER BY steht ganz am Ende der Abfrage."},
+{id:22,tag:"WHERE + ORDER BY",q:"Gib Name und Stadionkapazität der deutschen Vereine aus, sortiert nach Kapazität absteigend.",sql:"SELECT name, stadion_kapazitaet FROM Verein WHERE land = 'Deutschland' ORDER BY stadion_kapazitaet DESC",order:[1],hint:"Reihenfolge: SELECT … FROM … WHERE … ORDER BY … DESC"},
+{id:23,tag:"LIKE",q:"Gib die Namen aller Vereine aus, in deren Namen „FC“ vorkommt.",sql:"SELECT name FROM Verein WHERE name LIKE '%FC%'",hint:"Mit LIKE und dem Platzhalter % (beliebig viele Zeichen) suchst du Teile eines Textes: '%FC%'."},
+{id:24,tag:"LIKE",q:"Gib Name und Trainer der Vereine aus, deren Trainer mit „M“ beginnt.",sql:"SELECT name, trainer FROM Verein WHERE trainer LIKE 'M%'",hint:"„beginnt mit M“: Das % steht nur hinter dem M."},
+{id:25,tag:"LIKE",q:"Gib Name und Stadion der Vereine aus, deren Stadionname auf „Stadium“ endet.",sql:"SELECT name, stadion FROM Verein WHERE stadion LIKE '%Stadium'",hint:"„endet auf …“: Das % steht vor dem Wort."},
+{id:26,tag:"LIKE",q:"Gib die Namen aller Vereine aus, deren Name mit „Manchester“ beginnt.",sql:"SELECT name FROM Verein WHERE name LIKE 'Manchester%'",hint:"Platzhalter % ans Ende setzen: 'Manchester%'."},
+{id:27,tag:"Rechnen + AS",q:"Gib den Namen und das Alter jedes Vereins im Jahr 2026 aus. Nenne die berechnete Spalte „vereinsalter“.",sql:"SELECT name, 2026 - gruendungsjahr AS vereinsalter FROM Verein",alias:["vereinsalter"],hint:"Im SELECT-Teil kannst du rechnen: 2026 - gruendungsjahr. Danach AS vereinsalter."},
+{id:28,tag:"Rechnen + AS",q:"Gib den Namen und die Stadionkapazität in Tausend aus (Kapazität geteilt durch 1000). Nenne die Spalte „tausend_plaetze“.",sql:"SELECT name, stadion_kapazitaet / 1000 AS tausend_plaetze FROM Verein",alias:["tausend_plaetze"],loose:true,hint:"Geteilt wird mit /. Also: stadion_kapazitaet / 1000 AS tausend_plaetze."},
+{id:29,tag:"Rechnen + AS",q:"Jedes Stadion soll um 5000 Plätze erweitert werden. Gib Name, die aktuelle Kapazität und die neue Kapazität als „nach_ausbau“ aus.",sql:"SELECT name, stadion_kapazitaet, stadion_kapazitaet + 5000 AS nach_ausbau FROM Verein",alias:["nach_ausbau"],hint:"Drei Spalten: name, stadion_kapazitaet und stadion_kapazitaet + 5000 AS nach_ausbau."},
+{id:30,tag:"Rechnen + WHERE",q:"Gib für die italienischen Vereine den Namen und die halbe Stadionkapazität aus. Nenne die berechnete Spalte „halbe_kapazitaet“.",sql:"SELECT name, stadion_kapazitaet / 2 AS halbe_kapazitaet FROM Verein WHERE land = 'Italien'",alias:["halbe_kapazitaet"],loose:true,hint:"Berechnung im SELECT-Teil (stadion_kapazitaet / 2 AS …) und Filter mit WHERE land = 'Italien'."}
+];
+/*DATA-END*/
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"NULL").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const renderTable=(cols,rows)=>`<thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td class="${typeof v==="number"?"n":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+// Tabellenausschnitt
+let showAll=false;
+const drawData=()=>{$("dataTable").innerHTML=renderTable(COLS,showAll?ROWS:ROWS.slice(0,8));$("toggleRows").textContent=showAll?"Nur Ausschnitt zeigen":"Alle 25 Zeilen zeigen"};
+$("toggleRows").addEventListener("click",()=>{showAll=!showAll;drawData()});
+drawData();
+
+// Fortschritt
+const KEY="sqlverein.v1";
+let store={solved:[],order:null,pos:0,drafts:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)store={...store,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+if(!Array.isArray(store.order)||store.order.length!==TASKS.length)store.order=shuffle(TASKS.map(t=>t.id));
+const byId=Object.fromEntries(TASKS.map(t=>[t.id,t]));
+let fails=0,db=null;
+
+const updateScore=()=>{const n=store.solved.length;$("solvedNum").textContent=n;$("barFill").style.width=(n/TASKS.length*100)+"%"};
+const drawDots=()=>{$("dots").innerHTML=store.order.map((id,i)=>`<button type="button" data-i="${i}" class="${store.solved.includes(id)?"done":""} ${i===store.pos?"cur":""}" aria-label="Aufgabe ${i+1}${store.solved.includes(id)?" (gelöst)":""}">${i+1}</button>`).join("")};
+const fb=(cls,html)=>{const f=$("fb");f.className="fb show "+cls;f.innerHTML=html};
+
+const show=()=>{
+  const t=byId[store.order[store.pos]];
+  $("taskTitle").textContent=`Aufgabe ${store.pos+1} von ${TASKS.length}`;
+  const done=store.solved.includes(t.id);
+  $("taskTag").textContent=done?"✓ gelöst":t.tag;$("taskTag").className="tag"+(done?" done":"");
+  $("question").textContent=t.q;
+  $("sql").value=store.drafts[t.id]||"";
+  $("fb").className="fb";$("res").innerHTML="";$("solBtn").hidden=true;fails=0;
+  $("prev").disabled=store.pos===0;$("next").disabled=store.pos===TASKS.length-1;
+  drawDots();updateScore();save();
+};
+
+// SQL ausführen
+const run=sql=>{const st=db.prepare(sql);const cols=st.getColumnNames();const rows=[];try{while(st.step())rows.push(st.get())}finally{st.free()}return{cols,rows}};
+const keyOf=(r,loose)=>r.map(v=>typeof v==="number"?(loose?Math.trunc(v):+v.toFixed(6)):String(v)).join("\u0001");
+const colList=COLS.join(", ");
+
+const explainError=msg=>{
+  let m;
+  if(m=msg.match(/no such column: (.+)/i))return`Die Spalte <code>${esc(m[1])}</code> gibt es nicht. Verfügbare Spalten: <code>${colList}</code>.<br>Falls das ein Text-Wert sein soll, setze ihn in einfache Anführungszeichen, z. B. <code>'Italien'</code>.`;
+  if(/no such table/i.test(msg))return"Diese Tabelle gibt es nicht. Die Tabelle heißt <code>Verein</code>.";
+  if(m=msg.match(/near "(.*?)": syntax error/i))return`Syntaxfehler in der Nähe von <code>${esc(m[1])}</code>. Prüfe Kommas zwischen den Spalten, Anführungszeichen und die Reihenfolge <code>SELECT … FROM … WHERE … ORDER BY …</code>.`;
+  if(/incomplete input/i.test(msg))return"Die Abfrage ist unvollständig. Fehlt ein Anführungszeichen, eine Klammer oder ein Wert nach dem Vergleichszeichen?";
+  return"Die Datenbank meldet: <code>"+esc(msg)+"</code>";
+};
+
+const check=()=>{
+  const t=byId[store.order[store.pos]];
+  let sql=$("sql").value.trim().replace(/;\s*$/,"");
+  store.drafts[t.id]=$("sql").value;save();
+  $("res").innerHTML="";
+  if(!sql){fb("info","<strong>Noch leer</strong><p>Schreibe zuerst eine Abfrage in das Feld.</p>");return}
+  if(!/^select\b/i.test(sql)){fail("Jede Abfrage beginnt mit <code>SELECT</code>.");return}
+  if(/;\s*\S/.test(sql)){fail("Bitte nur <b>eine</b> Abfrage abschicken – entferne alles nach dem Semikolon.");return}
+  let stu;
+  try{stu=run(sql)}catch(e){fail(explainError(e.message),"Fehler in der Abfrage");return}
+  const ref=run(t.sql);
+  $("res").innerHTML=`<h3>Dein Ergebnis (${stu.rows.length} ${stu.rows.length===1?"Zeile":"Zeilen"})</h3><div class="tablebox scroll"><table>${renderTable(stu.cols,stu.rows)}</table></div>`;
+  const sc=stu.cols.map(c=>c.toLowerCase()),rc=ref.cols.map(c=>c.toLowerCase());
+  // Spaltenanzahl
+  if(sc.length!==rc.length){
+    if(sc.length===COLS.length&&/select\s+(distinct\s+)?\*/i.test(sql))return fail(`Du gibst alle Spalten aus. Gefragt sind nur ${rc.length===1?"eine Spalte":rc.length+" Spalten"} – schreibe sie einzeln statt <code>*</code>.`);
+    return fail(`Dein Ergebnis hat ${sc.length} ${sc.length===1?"Spalte":"Spalten"}, erwartet ${rc.length===1?"wird 1 Spalte":"werden "+rc.length+" Spalten"}. Lies noch einmal genau, was ausgegeben werden soll.`);
+  }
+  // Alias-Namen
+  if(t.alias){const miss=t.alias.filter(a=>!sc.includes(a));if(miss.length)return fail(`Im Ergebnis fehlt die Spaltenüberschrift <code>${miss.join("</code>, <code>")}</code>. Benenne die Spalte mit <code>AS ${miss[0]}</code>.`)}
+  // Spalten ggf. nach Namen zuordnen
+  let perm=rc.map((_,i)=>i);
+  if(rc.every(c=>sc.includes(c))&&new Set(sc).size===sc.length)perm=rc.map(c=>sc.indexOf(c));
+  const srows=stu.rows.map(r=>perm.map(i=>r[i]));
+  const sk=srows.map(r=>keyOf(r,t.loose)),rk=ref.rows.map(r=>keyOf(r,t.loose));
+  const sameSet=[...sk].sort().join("\n")===[...rk].sort().join("\n");
+  if(!sameSet){
+    const uniq=[...new Set(sk)];
+    if(sk.length>rk.length&&uniq.length===rk.length&&uniq.sort().join("\n")===[...rk].sort().join("\n"))return fail("Fast! In deinem Ergebnis kommen Einträge doppelt vor. Mit welchem Schlüsselwort entfernst du Duplikate?");
+    if(sk.length>rk.length)return fail(`Dein Ergebnis hat ${sk.length} Zeilen, richtig wären ${rk.length}. Du bekommst zu viele Zeilen – fehlt eine Bedingung oder ist sie zu weit gefasst?`);
+    if(sk.length<rk.length)return fail(`Dein Ergebnis hat ${sk.length} Zeilen, richtig wären ${rk.length}. Du bekommst zu wenige Zeilen – ist eine Bedingung zu streng (z. B. &lt; statt &lt;=, AND statt OR) oder ein Wert falsch geschrieben?`);
+    return fail("Die Anzahl der Zeilen stimmt, aber die Werte nicht. Prüfe, ob du die richtigen Spalten in der richtigen Reihenfolge ausgibst und ob die Bedingung bzw. Berechnung stimmt.");
+  }
+  if(t.order){
+    const ok=t.order.every(i=>srows.map(r=>String(r[i])).join("\n")===ref.rows.map(r=>String(r[i])).join("\n"));
+    if(!ok)return fail(/order\s+by/i.test(sql)?"Die richtigen Zeilen – aber die Reihenfolge stimmt nicht. Sortierst du nach der richtigen Spalte und in die richtige Richtung (ASC/DESC)?":"Die richtigen Zeilen – jetzt fehlt noch die Sortierung. Welches Schlüsselwort brauchst du?");
+  }
+  // richtig
+  if(!store.solved.includes(t.id))store.solved.push(t.id);
+  save();updateScore();drawDots();
+  $("taskTag").textContent="✓ gelöst";$("taskTag").className="tag done";
+  fb("ok",`<strong>Richtig!</strong><p>Deine Abfrage liefert genau das gesuchte Ergebnis.${store.solved.length===TASKS.length?" Du hast alle 30 Aufgaben gelöst – stark!":""}</p>`);
+};
+const fail=(msg,title)=>{fails++;fb("bad",`<strong>${title||"Noch nicht ganz"}</strong><p>${msg}</p>`);if(fails>=2)$("solBtn").hidden=false};
+
+$("check").addEventListener("click",check);
+$("sql").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();check()}});
+$("sql").addEventListener("input",()=>{store.drafts[store.order[store.pos]]=$("sql").value;save()});
+$("hintBtn").addEventListener("click",()=>fb("info",`<strong>Tipp</strong><p>${esc(byId[store.order[store.pos]].hint).replace(/&#39;/g,"'")}</p>`));
+$("solBtn").addEventListener("click",()=>fb("info",`<strong>Eine mögliche Lösung</strong><pre><code>${esc(byId[store.order[store.pos]].sql)};</code></pre><p>Tippe sie selbst ab und schicke sie ab, um zu sehen, was sie ausgibt.</p>`));
+$("prev").addEventListener("click",()=>{if(store.pos>0){store.pos--;show()}});
+$("next").addEventListener("click",()=>{if(store.pos<TASKS.length-1){store.pos++;show()}});
+$("dots").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){store.pos=+b.dataset.i;show()}});
+$("shuffle").addEventListener("click",()=>{store.order=shuffle(TASKS.map(t=>t.id));store.pos=0;show()});
+
+show();
+if(typeof initSqlJs!=="function"){$("question").textContent="Die SQL-Bibliothek konnte nicht geladen werden. Bitte Seite neu laden.";}
+else initSqlJs().then(SQL=>{
+  db=new SQL.Database();
+  db.run("CREATE TABLE Verein (verein_id INT PRIMARY KEY, name VARCHAR(100), land VARCHAR(50), stadt VARCHAR(50), liga VARCHAR(50), gruendungsjahr SMALLINT, stadion VARCHAR(100), stadion_kapazitaet INT, trainer VARCHAR(100))");
+  const ins=db.prepare("INSERT INTO Verein VALUES (?,?,?,?,?,?,?,?,?)");
+  ROWS.forEach(r=>ins.run(r));ins.free();
+  $("check").disabled=false;
+}).catch(()=>{$("question").textContent="Die Datenbank konnte nicht gestartet werden. Bitte Seite neu laden."});
+}
+</script>
+</body>
+</html>

@@ -1,1 +1,260 @@
-<p>Indexseite für SQL</p>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informatik – SQL-WebApps</title>
+<meta name="description" content="Übersicht über interaktive SQL-WebApps für den Informatikunterricht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f4f2ee,#121416);
+  --card:light-dark(#ffffff,#1b1f23);
+  --ink:light-dark(#141619,#eceff2);
+  --mute:light-dark(#5b6470,#9aa4af);
+  --line:light-dark(#e2e0da,#2a3037);
+  --thumb:light-dark(#efece6,#22272c);
+  --paper:light-dark(#ffffff,#2b3137);
+  --red:#c8371e; --yel:#ffd84a; --grn:#2f8a4e; --blu:#2f5f9e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+header{padding:clamp(40px,7vw,80px) 0 clamp(24px,4vw,40px)}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(34px,5.5vw,56px);line-height:1.04;letter-spacing:-.02em;margin:8px 0 14px;font-weight:800;text-wrap:balance}
+header p{max-width:62ch;margin:0;color:var(--mute);font-size:18px}
+
+section{padding-bottom:clamp(40px,6vw,64px)}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding-top:14px;margin-bottom:22px}
+.sec-head h2{margin:0;font-size:24px;font-weight:800}
+.sec-head span{color:var(--mute);font-size:15px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:clamp(16px,2.4vw,28px);list-style:none;margin:0;padding:0}
+.tile{position:relative;display:flex;flex-direction:column;height:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px rgb(0 0 0 / .35)}
+.thumb{aspect-ratio:16/10;background:var(--thumb);border-bottom:1px solid var(--line)}
+.thumb svg{display:block;width:100%;height:100%}
+.body{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--thumb);color:var(--mute)}
+.tile h3{margin:2px 0 0;font-size:20px;line-height:1.2;font-weight:800}
+.tile h3 a{text-decoration:none}
+.tile h3 a::after{content:"";position:absolute;inset:0}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+.go{margin-top:auto;padding-top:8px;font-weight:700;font-size:15px;color:var(--red)}
+.tile:hover .go{text-decoration:underline}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+
+/* Thumbnail-Farben, die mit dem Farbschema wechseln */
+.t-paper{fill:var(--paper)}
+.t-ink{fill:var(--ink)}
+.t-mute{fill:var(--mute)}
+.t-line{stroke:var(--line)}
+.t-stroke{stroke:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="kicker">Informatik · Datenbanken</div>
+  <h1>SQL-WebApps</h1>
+  <p>Interaktive Werkstätten und Trainings zum Schreiben von SQL-Abfragen. Wähle eine Kachel, um die WebApp zu öffnen – alles läuft direkt im Browser, ohne Anmeldung.</p>
+</div></header>
+
+<main class="wrap">
+
+  <!-- ===== Jahrgangsstufe 9 =====
+       Neue WebApp hinzufügen: einen <li class="tile"> kopieren, Link, Titel, Text und Tags anpassen. -->
+  <section aria-labelledby="j9">
+    <div class="sec-head"><h2 id="j9">Jahrgangsstufe 9</h2><span>5 WebApps</span></div>
+    <ul class="grid">
+
+      <!-- Der Berg ruft -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <path d="M0 150 L40 96 L62 118 L104 44 L136 100 L160 78 L196 128 L232 60 L268 112 L290 92 L320 130 V200 H0Z" fill="#5b7a8c"/>
+            <path d="M104 44 L92 66 L100 62 L108 70 L116 60Z M232 60 L221 80 L229 76 L236 83 L243 77Z" fill="#fff"/>
+            <path d="M0 170 L60 128 L110 156 L170 120 L230 160 L280 136 L320 154 V200 H0Z" fill="#3e5a69"/>
+            <path d="M104 44v-20" class="t-stroke" stroke-width="2"/><path d="M104 24h16l-4 5 4 5h-16z" fill="#c8371e"/>
+            <rect x="196" y="140" width="110" height="46" rx="6" class="t-paper t-stroke" stroke-width="1.5"/>
+            <text x="204" y="156" class="t-ink" font-size="10.5" font-weight="800">Erstbesteigung</text>
+            <g class="t-mute"><rect x="204" y="164" width="44" height="5" rx="2.5"/><rect x="256" y="164" width="40" height="5" rx="2.5"/><rect x="204" y="175" width="36" height="5" rx="2.5"/><rect x="256" y="175" width="28" height="5" rx="2.5"/></g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">SQL-Werkstatt</span><span class="tag">Tabelle Erstbesteigung</span></div>
+          <h3><a href="9/Datenbank-Der-Berg-ruft.html">SQL-Werkstatt: Der Berg ruft</a></h3>
+          <p>Ein Gipfelbuch mit 17 Bergen: eigene SQL-Abfragen zu Höhen und Erstbesteigungen schreiben und das Ergebnis sofort sehen.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+      <!-- Singlebörse -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <path d="M24 164h272" class="t-stroke" stroke-width="2"/>
+            <!-- Figuren unterschiedlicher Größe und Haarfarbe -->
+            <g>
+              <circle cx="52" cy="92" r="13" fill="#e8c39e"/><path d="M39 90a13 13 0 0 1 26 0z" fill="#3b2a20"/><rect x="40" y="108" width="24" height="56" rx="10" fill="#2f5f9e"/>
+              <circle cx="100" cy="76" r="13" fill="#e8c39e"/><path d="M87 74a13 13 0 0 1 26 0z" fill="#e0b14a"/><rect x="88" y="92" width="24" height="72" rx="10" fill="#c8371e"/>
+              <circle cx="148" cy="100" r="13" fill="#c99a74"/><path d="M135 98a13 13 0 0 1 26 0z" fill="#111"/><rect x="136" y="116" width="24" height="48" rx="10" fill="#2f8a4e"/>
+              <circle cx="196" cy="82" r="13" fill="#e8c39e"/><path d="M183 80a13 13 0 0 1 26 0z" fill="#b5502a"/><rect x="184" y="98" width="24" height="66" rx="10" fill="#7a4fa0"/>
+              <circle cx="244" cy="88" r="13" fill="#a8774f"/><path d="M231 86a13 13 0 0 1 26 0z" fill="#6b4a2e"/><rect x="232" y="104" width="24" height="60" rx="10" fill="#e0a21c"/>
+            </g>
+            <!-- Herz + Lupe -->
+            <path d="M282 40c-6-10-20-6-18 4 2 8 18 18 18 18s16-10 18-18c2-10-12-14-18-4z" fill="#c8371e"/>
+            <rect x="24" y="22" width="150" height="28" rx="6" class="t-paper t-stroke" stroke-width="1.5"/>
+            <text x="34" y="40" class="t-ink" font-size="11.5" font-weight="800" font-family="ui-monospace,monospace">WHERE Größe &gt; 175</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">SQL-Werkstatt</span><span class="tag">Tabelle Single</span></div>
+          <h3><a href="9/Datenbank-Singleboerse.html">SQL-Werkstatt: Singlebörse</a></h3>
+          <p>Eine Profilkartei mit frei erfundenen Personen: nach Größe, Haarfarbe oder Geburtsdatum filtern und sortieren.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+      <!-- Kinoprogramm -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <g transform="rotate(-6 160 100)">
+              <rect x="-10" y="58" width="340" height="88" fill="#1a1a1a"/>
+              <g fill="#efece6">
+                <rect x="4" y="64" width="10" height="8" rx="2"/><rect x="30" y="64" width="10" height="8" rx="2"/><rect x="56" y="64" width="10" height="8" rx="2"/><rect x="82" y="64" width="10" height="8" rx="2"/><rect x="108" y="64" width="10" height="8" rx="2"/><rect x="134" y="64" width="10" height="8" rx="2"/><rect x="160" y="64" width="10" height="8" rx="2"/><rect x="186" y="64" width="10" height="8" rx="2"/><rect x="212" y="64" width="10" height="8" rx="2"/><rect x="238" y="64" width="10" height="8" rx="2"/><rect x="264" y="64" width="10" height="8" rx="2"/><rect x="290" y="64" width="10" height="8" rx="2"/>
+                <rect x="4" y="132" width="10" height="8" rx="2"/><rect x="30" y="132" width="10" height="8" rx="2"/><rect x="56" y="132" width="10" height="8" rx="2"/><rect x="82" y="132" width="10" height="8" rx="2"/><rect x="108" y="132" width="10" height="8" rx="2"/><rect x="134" y="132" width="10" height="8" rx="2"/><rect x="160" y="132" width="10" height="8" rx="2"/><rect x="186" y="132" width="10" height="8" rx="2"/><rect x="212" y="132" width="10" height="8" rx="2"/><rect x="238" y="132" width="10" height="8" rx="2"/><rect x="264" y="132" width="10" height="8" rx="2"/><rect x="290" y="132" width="10" height="8" rx="2"/>
+              </g>
+              <rect x="18" y="80" width="84" height="44" rx="3" fill="#c8371e"/>
+              <rect x="114" y="80" width="84" height="44" rx="3" fill="#ffd84a"/>
+              <rect x="210" y="80" width="84" height="44" rx="3" fill="#2f5f9e"/>
+              <g font-size="15" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">
+                <text x="60" y="108" fill="#fff">17:15</text><text x="156" y="108" fill="#101418">19:30</text><text x="252" y="108" fill="#fff">22:00</text>
+              </g>
+            </g>
+            <text x="24" y="36" class="t-ink" font-size="13" font-weight="800">Heute im Kino</text>
+            <text x="296" y="182" text-anchor="end" class="t-mute" font-size="11" font-weight="700">Tabelle Vorstellung</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">SQL-Werkstatt</span><span class="tag">Tabelle Vorstellung</span></div>
+          <h3><a href="9/SQL-Werkstatt-Kinoprogramm.html">SQL-Werkstatt: Kinoprogramm</a></h3>
+          <p>Ein Kinoprogramm-Aushang: Vorstellungen nach Uhrzeit, Filmlänge und weiteren Angaben abfragen – inklusive fehlender Werte (NULL).</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+      <!-- Bundesliga -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <g>
+              <rect x="0" y="0" width="320" height="200" fill="#3f8a46"/>
+              <rect x="0" y="0" width="40" height="200" fill="#4a9a50"/><rect x="80" y="0" width="40" height="200" fill="#4a9a50"/><rect x="160" y="0" width="40" height="200" fill="#4a9a50"/><rect x="240" y="0" width="40" height="200" fill="#4a9a50"/>
+              <g stroke="#fff" stroke-width="2.5" fill="none" opacity=".85"><path d="M60 200v-56h200v56"/><path d="M110 200v-24h100v24"/><path d="M130 144a30 30 0 0 0 60 0"/></g>
+            </g>
+            <!-- Anzeigetafel -->
+            <rect x="50" y="18" width="220" height="106" rx="8" fill="#101418"/>
+            <g fill="#ffd84a" font-size="11.5" font-weight="800"><text x="64" y="40">Pl.</text><text x="84" y="40">Verein</text><text x="196" y="40" font-family="ui-monospace,monospace">S   U  N</text></g>
+            <g font-size="11" font-weight="700" fill="#eef1f4" font-family="ui-monospace,monospace">
+              <text x="64" y="62">1</text><rect x="84" y="54" width="92" height="7" rx="3.5" fill="#eef1f4"/><text x="196" y="62">11  3  1</text>
+              <text x="64" y="82">2</text><rect x="84" y="74" width="74" height="7" rx="3.5" fill="#eef1f4"/><text x="196" y="82">10  3  2</text>
+              <text x="64" y="102">3</text><rect x="84" y="94" width="84" height="7" rx="3.5" fill="#eef1f4"/><text x="196" y="102"> 9  4  2</text>
+            </g>
+            <rect x="60" y="48" width="200" height="18" rx="3" fill="#ffd84a" opacity=".18"/>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">SQL-Werkstatt</span><span class="tag">Tabelle Verein</span></div>
+          <h3><a href="9/SQL-Werkstatt-Bundesliga.html">SQL-Werkstatt: Bundesliga</a></h3>
+          <p>Die aktuelle Tabelle der 1. Bundesliga: Abfragen zu Siegen, Unentschieden, Niederlagen, Toren und Gegentoren schreiben.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+      <!-- SQL-Training Vereine -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <!-- Taktiktafel -->
+            <rect x="26" y="20" width="268" height="160" rx="12" fill="#2d6b3c"/>
+            <rect x="34" y="28" width="252" height="144" rx="6" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+            <path d="M160 28v144" stroke="#fff" stroke-width="2" opacity=".8"/>
+            <circle cx="160" cy="100" r="22" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+            <g fill="#fff"><circle cx="78" cy="64" r="7"/><circle cx="78" cy="136" r="7"/><circle cx="116" cy="100" r="7"/></g>
+            <g stroke="#ffd84a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M200 60l10 10M210 60l-10 10"/><path d="M230 130l10 10M240 130l-10 10"/></g>
+            <path d="M120 96 C160 60 200 60 238 84" stroke="#ffd84a" stroke-width="3" fill="none" stroke-dasharray="6 5" stroke-linecap="round"/>
+            <path d="M244 88l-12 1 5-10z" fill="#ffd84a"/>
+            <!-- Fortschritt -->
+            <rect x="196" y="140" width="84" height="26" rx="13" fill="#fff"/>
+            <text x="238" y="158" text-anchor="middle" fill="#101418" font-size="12" font-weight="800">1 / 30 ✓</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Training</span><span class="tag">30 Aufgaben</span><span class="tag">Auto-Prüfung</span></div>
+          <h3><a href="9/SQL-Training-Fussball-Vereine.html">SQL-Training: Tabelle Verein</a></h3>
+          <p>30 Aufgaben zu europäischen Fußballvereinen in zufälliger Reihenfolge – SELECT, WHERE, AND/OR, DISTINCT, ORDER BY, LIKE, Berechnungen und AS werden automatisch geprüft.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- ===== Jahrgangsstufe 10 ===== -->
+  <section aria-labelledby="j10">
+    <div class="sec-head"><h2 id="j10">Jahrgangsstufe 10</h2><span>1 WebApp</span></div>
+    <ul class="grid">
+
+      <!-- Eisdiele -->
+      <li class="tile">
+        <div class="thumb" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <!-- zwei Tabellen, verbunden per JOIN -->
+            <rect x="22" y="18" width="96" height="84" rx="8" class="t-paper t-stroke" stroke-width="1.8"/>
+            <text x="32" y="36" class="t-ink" font-size="11" font-weight="800">Waffel</text>
+            <g class="t-mute"><rect x="32" y="50" width="64" height="6" rx="3"/><rect x="32" y="66" width="52" height="6" rx="3"/><rect x="32" y="82" width="70" height="6" rx="3"/></g>
+            <rect x="202" y="18" width="96" height="84" rx="8" class="t-paper t-stroke" stroke-width="1.8"/>
+            <text x="212" y="36" class="t-ink" font-size="11" font-weight="800">Eissorte</text>
+            <g class="t-mute"><rect x="212" y="50" width="58" height="6" rx="3"/><rect x="212" y="66" width="70" height="6" rx="3"/><rect x="212" y="82" width="48" height="6" rx="3"/></g>
+            <path d="M118 60 H202" stroke="#c8371e" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <rect x="130" y="47" width="60" height="26" rx="13" fill="#c8371e"/>
+            <text x="160" y="65" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="ui-monospace,monospace">JOIN</text>
+            <!-- Eistüte -->
+            <g transform="translate(160 112) scale(.85)">
+              <circle cx="-14" cy="20" r="17" fill="#f2b8c6"/>
+              <circle cx="14" cy="20" r="17" fill="#8ccf9a"/>
+              <circle cx="0" cy="4" r="17" fill="#6b4226"/>
+              <path d="M-26 30 L0 92 L26 30Z" fill="#e0a95a"/>
+              <path d="M-18 40 L12 74 M-6 32 L18 58 M18 40 L-10 74 M6 32 L-18 58" stroke="#b97f35" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="tags"><span class="tag">Tabellen kombinieren</span><span class="tag">JOIN</span></div>
+          <h3><a href="10/SQL-Eisdiele.html">SQL-Eisdiele: Tabellen kombinieren</a></h3>
+          <p>Interaktiver Abfrage-Tester mit den Tabellen Waffel und Eissorte: Daten aus mehreren Tabellen mit JOIN verknüpfen, filtern und sortieren.</p>
+          <span class="go">Öffnen →</span>
+        </div>
+      </li>
+
+    </ul>
+  </section>
+
+</main>
+
+<footer><div class="wrap">Informatik · SQL-WebApps · <a href="https://github.com/fox-docs/SQL">Quellcode auf GitHub</a></div></footer>
+
+</body>
+</html>

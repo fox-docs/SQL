@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL-Training: Volleyball-Bundesliga - Abfragen über mehrere Tabellen</title>
+<meta name="claude:search" content="Übungs-Web-App für den Informatikunterricht: Schülerinnen und Schüler schreiben SQL-Abfragen über mehrere Tabellen (Verein, Spielerin, Wettbewerb, teilnahme) mit Daten der Volleyball-Bundesliga der Frauen. 30 Aufgaben in zufälliger Reihenfolge zu SELECT, WHERE, AND, OR, DISTINCT, ORDER BY und LIKE werden sofort geprüft, mit Hinweisen bei Fehlern. Die Seite sieht aus wie eine Volleyballhalle: blauer Hallenboden, orangefarbenes Spielfeld mit Netz, Anzeigetafel, Tabellen und Aufgaben als Trikots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--floor:light-dark(#1a5596,#0c2442);--deep:light-dark(#0d3766,#071729);--court:light-dark(#f28c3f,#dd7a30);--navy:#0a2140;--panel:light-dark(#fff,#13202f);--ink:light-dark(#10203a,#e9eff7);--mute:light-dark(#4a5a70,#a6b5c8);--line:light-dark(#d2dce8,#2c3d52);--soft:light-dark(#edf3fa,#1a2a3c);--hit:#c2410c;--shirt:light-dark(#d8e3f0,#2b3f57);--done:light-dark(#1a5596,#2f74bd);--card:#ffd21f;--badbg:light-dark(#fff7d1,#33300f);--okbg:light-dark(#e0f4e7,#143a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none}
+[hidden]{display:none!important}
+body{margin:0;background:var(--floor);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto}
+.band{padding:0 max(4vw,16px) clamp(24px,3.5vw,40px)}
+code,textarea,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mute)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--card);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{color:#fff;padding-top:clamp(24px,3.5vw,44px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 44px;align-items:center}
+h1{font-size:clamp(34px,4.6vw,52px)}
+.hero p{margin:12px 0 20px;max-width:46ch;font-size:17px}
+.board{display:inline-grid;grid-template-columns:auto auto;background:#081627;border-radius:10px;box-shadow:inset 0 0 0 3px #2c4568,0 10px 0 -4px rgb(0 0 0/.25);padding:10px 8px 12px;text-align:center}
+.board div{padding:0 20px;font:600 16px/1.2 "Saira Condensed",sans-serif;color:#cfdced}
+.board div+div{border-left:2px solid #2c4568}
+.board b{display:block;font-weight:700;font-size:50px;line-height:1;color:var(--card);font-variant-numeric:tabular-nums;min-width:1.15em}
+.field{position:relative;aspect-ratio:560/320}
+.field svg.f{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.field .c{fill:var(--court)}
+.p{position:absolute;transform:translate(-50%,-46%);background:none!important;border:0;padding:0;min-height:0;width:24%;color:var(--navy);font:700 clamp(15px,1.7vw,19px)/1.2 "Saira Condensed",sans-serif}
+.p svg{display:block;width:58%;margin:0 auto 3px;filter:drop-shadow(0 5px 0 rgb(0 0 0/.22));transition:transform .18s}
+.p.up{display:flex;flex-direction:column-reverse}.p.up svg{margin:3px auto 0}
+.p:hover svg{transform:translateY(-4px)}
+.p path{fill:#fff}.p text{fill:var(--navy);font:800 44px "Saira Condensed",sans-serif;text-anchor:middle}
+.p[aria-pressed=true] path{fill:#1a5596}.p[aria-pressed=true] text{fill:#fff}
+@media(max-width:680px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.field{max-width:520px;width:100%}.board b{font-size:42px}}
+</style>
+<header class="hero band"><div class="wrap">
+  <div>
+    <h1>SQL-Training: Volleyball-Bundesliga - Abfragen über mehrere Tabellen</h1>
+    <p>Jede Aufgabe verbindet mindestens zwei Tabellen. Schau dir die Daten an und schreibe eine passende Abfrage.</p>
+    <div class="board" aria-live="polite"><div><b id="solvedNum">0</b>gelöst</div><div><b id="openNum">30</b>offen</div></div>
+  </div>
+  <div class="field" id="field" role="group" aria-label="Beziehungen zwischen den Tabellen">
+    <svg class="f" viewBox="0 0 560 320" aria-hidden="true">
+      <rect class="c" x="2" y="2" width="556" height="316"/>
+      <g fill="none" stroke="#fff" stroke-width="4"><rect x="2" y="2" width="556" height="316"/><path d="M187 2V318M373 2V318"/></g>
+      <g><rect x="274" y="-8" width="12" height="336" fill="#fff"/><path d="M280 -8V328" stroke="#0a2140" stroke-width="8" stroke-dasharray="1.500 6"/><circle cx="280" cy="-9" r="8" fill="#ffd21f"/><circle cx="280" cy="329" r="8" fill="#ffd21f"/></g>
+      <g fill="none" stroke="#0a2140" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"><path d="M106 200L196 122"/><path d="M254 122L414 204"/></g>
+      <g fill="#0a2140" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text x="106" y="184">N</text><text x="170" y="126">1</text><text x="308" y="136">N</text><text x="404" y="184">M</text></g>
+    </svg>
+  </div>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:3px 0 0}
+.tabs button{flex:none;border:0;border-radius:8px 8px 0 0;padding:0 18px;font:600 15px "JetBrains Mono",monospace;background:var(--deep);color:#fff}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 5px 0 var(--court)}
+.tabs button:focus-visible{outline-offset:-4px}
+.sheet{background:var(--panel);border-radius:0 0 12px 12px;padding:0 0 14px;box-shadow:0 8px 0 rgb(0 0 0/.16)}
+.box{overflow:auto;max-height:400px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
+th,td{padding:8px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--soft);font:600 14px "JetBrains Mono",monospace;padding-block:10px}
+th span{display:inline-block;line-height:1.3;padding:2px 0;border:0 solid currentColor}
+th .pk{border-bottom-width:2px}th .fkey{border-top:2px dashed currentColor}
+th small{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font:600 13px Barlow,sans-serif;background:var(--card);color:#10203a}
+th small.fk{background:#1a5596;color:#fff}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:var(--soft)}
+.under{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 18px 0}
+.note{font-size:14px;color:var(--mute);margin:0;max-width:75ch}
+</style>
+<section class="band" aria-label="Tabellen"><div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Tabelle auswählen" id="tabs"></div>
+  <div class="sheet">
+    <div class="box" role="tabpanel" id="panel" tabindex="0"><table id="data"></table></div>
+    <div class="under"><p class="note" id="tabNote"></p><button id="more" type="button"></button></div>
+  </div>
+</div></section>
+
+<style>
+.task{background:var(--panel);border-radius:12px;padding:clamp(18px,3vw,34px);box-shadow:0 8px 0 rgb(0 0 0/.16)}
+.th{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.th h2{font-size:clamp(26px,3vw,32px)}
+.tag{font-size:14px;font-weight:600;background:var(--done);color:#fff;padding:2px 12px;border-radius:99px}
+.q{font-size:clamp(19px,2.3vw,23px);font-weight:500;line-height:1.4;margin:10px 0 20px;max-width:64ch}
+.lab{display:block;font-weight:600;margin-bottom:6px}
+textarea{display:block;width:100%;min-height:140px;resize:vertical;font-size:17px;line-height:1.55;padding:14px 16px;border:0;border-radius:8px;background:#081627;color:#f3f8fd;caret-color:var(--card)}
+textarea::placeholder{color:#93a7c0}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.primary{background:var(--hit);border-color:var(--hit);color:#fff;padding:0 24px}.primary:hover:not(:disabled){background:#9a3409;border-color:#9a3409}
+.fb{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;margin-top:18px;border-radius:10px;padding:16px 18px;background:var(--soft);animation:rein .25s ease-out}
+.fb>*{grid-column:2}
+.fb::before{content:"";grid-column:1;grid-row:1/9;width:0;margin-right:-18px}
+.fb.bad{background:var(--badbg)}.fb.ok{background:var(--okbg)}
+.fb.bad::before{width:32px;height:46px;margin:2px 4px 0 2px;border-radius:4px;background:linear-gradient(115deg,#ffe15c 45%,var(--card) 45%);box-shadow:2px 3px 0 rgb(0 0 0/.22);transform:rotate(9deg)}
+.fb.ok::before{width:46px;height:46px;margin:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Ccircle cx='23' cy='23' r='21.500' fill='%23fff' stroke='%230a2140' stroke-width='2'/%3E%3Cg fill='none' stroke='%230a2140' stroke-width='1.800'%3E%3Cg id='a'%3E%3Cpath d='M23 23C22 14 27 6 36 6'/%3E%3Cpath d='M29 21.500C28 16 33 11 41 12'/%3E%3Cpath d='M23 23C31 19 40 21 44 27'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(120 23 23)'/%3E%3Cuse href='%23a' transform='rotate(240 23 23)'/%3E%3C/g%3E%3C/svg%3E") center/cover;animation:ball .8s cubic-bezier(.2,.8,.3,1)}
+@keyframes rein{from{opacity:0;transform:translateY(6px)}}
+@keyframes ball{from{transform:translate(min(60vw,520px),-40px) rotate(540deg)}55%{transform:translate(90px,-26px) rotate(160deg)}}
+.fb strong{font:700 23px/1.2 "Saira Condensed",sans-serif}
+.fb p{margin:4px 0 0;max-width:72ch}
+.fb pre{margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb button{margin-top:10px;justify-self:start}
+.fb.ok,.res{overflow:hidden}
+.res{margin-top:18px}.res p{margin:0 0 6px;font-weight:600}.res .box{max-height:300px;border:1px solid var(--line);border-radius:8px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;padding-top:22px;border-top:2px solid var(--line)}.nav #shuffle{margin-left:auto}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px 4px;margin-top:18px}
+.dots button{position:relative;z-index:0;border:0;background:none;padding:6px 0 0;height:56px;font:800 21px/1 "Saira Condensed",sans-serif;color:var(--ink)}
+.dots button::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 26px);background:var(--shirt);clip-path:polygon(26% 0,37% 0,42% 11%,50% 15%,58% 11%,63% 0,74% 0,77% 22%,86% 36%,84% 100%,16% 100%,14% 36%,23% 22%);transition:transform .15s}
+.dots button:hover::before{transform:translateY(-3px)}
+.dots .done{color:#fff}.dots .done::before{background:var(--done)}
+.dots .cur{color:#fff}.dots .cur::before{background:var(--hit)}
+@media(max-width:600px){.act .primary{flex:1 0 100%}.kbd{display:none}.nav #shuffle{margin-left:0}.fb{padding:14px;column-gap:12px}.fb::before{margin-right:-12px}.dots{grid-template-columns:repeat(6,minmax(0,1fr))}.dots button::before{inset:0 max(0px,calc(50% - 26px))}}
+</style>
+<main class="band" aria-labelledby="tt"><div class="wrap"><div class="task">
+  <div class="th"><h2 id="tt">Aufgabe 1 von 30</h2><span class="tag" id="tag" hidden>Gelöst</span></div>
+  <p class="q" id="q">Die Datenbank wird geladen …</p>
+  <label class="lab" for="sql">Deine SQL-Abfrage</label>
+  <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="SELECT …"></textarea>
+  <div class="act">
+    <button class="primary" id="check" type="button" disabled>Datenbank lädt …</button>
+    <button id="hint" type="button">Tipp</button>
+    <button id="sol" type="button" hidden>Lösung zeigen</button>
+    <span class="note kbd">Strg + Enter schickt ab</span>
+  </div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div class="res" id="res"></div>
+  <div class="nav"><button id="prev" type="button">Vorherige</button><button id="next" type="button">Nächste</button><button id="shuffle" type="button">Neu mischen</button></div>
+  <div class="dots" id="dots" role="group" aria-label="Alle Aufgaben"></div>
+</div></div></main>
+
+<script>
+// Datenbestand der Übungs-App (1. Volleyball-Bundesliga der Frauen). Neue Daten mit "node pruefung.js" testen.
+const DATEN = {
+"saison": "2026/27",
+"stand": "2026-12-28",
+"Verein": [
+[1, "SSC Palmberg Schwerin", 1957, "Palmberg Arena", "Felix Koslowski"],
+[2, "Allianz MTV Stuttgart", 2007, "SCHARRena", "Konstantin Bitter"],
+[3, "VfB Suhl LOTTO Thüringen", 1991, "Sporthalle Wolfsgrube", "László Hollósy"],
+[4, "VC Wiesbaden", 1977, "Sporthalle am Platz der Deutschen Einheit", "Paul Sens"],
+[5, "Dresdner SC", 1990, "Cyberport Arena", "Alexander Waibl"],
+[6, "USC Münster", 1961, "Sporthalle Berg Fidel", "Matthias Pack"],
+[7, "Ladies in Black Aachen", 1960, "Sporthalle Neuköllner Straße", "Mareike Hindriksen"],
+[8, "Rote Raben Vilsbiburg", 1971, "Ballsporthalle Vilsbiburg", "Guillermo Gallardo"],
+[9, "Schwarz-Weiß Erfurt", 1990, "Riethsporthalle", "Pablo Sánchez"],
+[10, "Binder Blaubären TSV Flacht", 1903, "Heckengäu-Sporthalle 2", "Manuel Hartmann"],
+[11, "ETV Hamburger Volksbank Volleys", 1889, "CU Arena", "Jakub Brečka"],
+[12, "Skurios Volleys Borken", 2022, "Mergelsberg-Sporthalle", "Kira Walkenhorst"]
+],
+"Spielerin": [
+[1, "Annegret", "Hölzig", "1997-05-29", 184, 1],
+[2, "Helena", "Kok", "2004-07-17", 187, 1],
+[3, "Suus", "Gerritsen", "2005-10-07", 195, 1],
+[4, "Devyn", "Robinson", "2002-07-09", 188, 1],
+[5, "Eleanor", "Holthaus", "2000-04-05", 185, 2],
+[6, "Lydia", "Grote", "2002-05-14", 188, 2],
+[7, "Yurika", "Bamba", "1991-09-16", 164, 2],
+[8, "Anna", "Koulberg", "2004-08-17", 187, 2],
+[9, "Laura", "Berger", "2002-11-12", 192, 3],
+[10, "Roosa", "Laakkonen", "1994-06-04", 193, 3],
+[11, "Emma", "Sambale", "2003-04-28", 171, 3],
+[12, "Hannah", "Hartmann", "2005-03-25", 190, 3],
+[13, "Julia", "Murmann", "2002-11-10", 181, 4],
+[14, "Sanne", "Konijnenberg", "2004-08-30", 184, 4],
+[15, "Emma", "Burda", "2004-10-05", 165, 4],
+[16, "Rachel", "Gomez", "1996-05-10", 186, 4],
+[17, "Mackenzie", "Foley", "2002-01-26", 184, 5],
+[18, "Raeven", "Chase", "2000-05-17", 193, 5],
+[19, "Sarah", "Straube", "2002-04-26", 182, 5],
+[20, "Monique", "Strubbe", "2001-07-05", 188, 5],
+[21, "Madison", "Scheer", "2003-12-24", 185, 6],
+[22, "Carla", "Fuchs", "2004-08-18", 181, 6],
+[23, "Chalina", "Lederer", "2004-03-06", 188, 6],
+[24, "Leana", "Zuvic", "2006-01-05", 185, 6],
+[25, "Svenja", "Enning", "1999-10-24", 178, 7],
+[26, "Florien", "Reesink", "1998-06-09", 174, 7],
+[27, "Hanna", "Freiynfeldova", "2006-04-04", 190, 7],
+[28, "Liana", "Sarkissian", "2004-03-26", 193, 7],
+[29, "Luisa", "Keller", "2001-08-25", 183, 8],
+[30, "Emma", "Ellis", "2001-03-25", 188, 8],
+[31, "Emely", "Brodowski", "2005-01-09", 170, 8],
+[32, "Brianna", "Green", "2000-10-10", 185, 8],
+[33, "Isabel", "Kovačić", "1997-08-12", 188, 9],
+[34, "Lina-Marie", "Lieb", "2001-07-30", 182, 9],
+[35, "Lotte", "Goertz", "2005-01-29", 175, 9],
+[36, "Dagmar", "Mourits", "2004-03-13", 187, 9],
+[37, "Hanne", "Binkau", "1998-10-05", 185, 10],
+[38, "Frauke", "Skrabak", "1993-04-20", 185, 10],
+[39, "Viktoria", "Dörschug", "2002-10-29", 188, 10],
+[40, "Hanna", "Kögler", "2004-10-02", 190, 10],
+[41, "Bernice", "Andoh", "1998-04-17", 180, 11],
+[42, "Svea", "Frobel", "2000-11-27", 185, 11],
+[43, "Zoe", "Konjer", "2000-10-08", 173, 11],
+[44, "Tierney", "Jackson", "2003-11-05", 192, 11],
+[45, "Fabienne", "Coenders", "1992-12-12", 180, 12],
+[46, "Pia", "Mohr", "2002-11-24", 182, 12],
+[47, "Ditte", "Kjær Hansen", "1997-03-17", 160, 12],
+[48, "Lara", "Kretschmer", "2001-08-29", 189, 12]
+],
+"Wettbewerb": [
+[1, "DVV-Pokal", 1972],
+[2, "CEV Champions League", 1960],
+[3, "CEV Cup", 1972],
+[4, "CEV Challenge Cup", 1980]
+],
+"teilnahme": [
+[1, 1],
+[2, 1],
+[3, 1],
+[4, 1],
+[5, 1],
+[6, 1],
+[7, 1],
+[8, 1],
+[9, 1],
+[10, 1],
+[11, 1],
+[12, 1],
+[3, 2],
+[5, 2],
+[1, 3],
+[2, 3],
+[6, 4]
+]
+};
+if (typeof module !== "undefined") module.exports = DATEN;
+</script>
+<script>
+// 30 Aufgaben. id bleibt stabil (Lernstand der Schüler). order = Positionen der Sortierspalten im Ergebnis.
+const AUFGABEN = [
+{id:1,tag:"SELECT",q:"Gib von allen Spielerinnen den Vornamen, den Nachnamen und den Namen ihres Vereins aus.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID",
+ hint:"Schreibe beide Tabellen hinter FROM. Verbunden werden sie über die Spalte, die in beiden vorkommt: Verein_ID."},
+{id:2,tag:"SELECT *",q:"Gib alle Spalten der Tabellen Spielerin und Verein aus. Jede Spielerin soll nur zusammen mit ihrem eigenen Verein erscheinen.",
+ sql:"SELECT * FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID",
+ hint:"Der Stern * wählt alle Spalten beider Tabellen. Die WHERE-Bedingung sorgt dafür, dass Fremdschlüssel und Primärschlüssel zusammenpassen."},
+{id:3,tag:"WHERE",q:"Gib Vornamen und Nachnamen aller Spielerinnen des Vereins „Dresdner SC“ aus.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Name = 'Dresdner SC'",
+ hint:"Du brauchst zwei Bedingungen: die Verknüpfung der Tabellen und Verein.Name = '…'. Verbinde sie mit AND."},
+{id:4,tag:"SELECT",q:"Welche Spielerin wird von wem trainiert? Gib den Nachnamen jeder Spielerin und den Eintrag aus der Spalte Trainer aus.",
+ sql:"SELECT Spielerin.Name, Verein.Trainer FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID",
+ hint:"Der Nachname steht in Spielerin, der Trainer in Verein. Verknüpfe beide Tabellen über Verein_ID."},
+{id:5,tag:"WHERE",q:"Gib Nachnamen, Größe und Vereinsnamen aller Spielerinnen aus, die mindestens 188 cm groß sind.",
+ sql:"SELECT Spielerin.Name, Spielerin.Größe, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Spielerin.Größe >= 188",
+ hint:"„mindestens 188“ schließt die 188 mit ein: >=. Schreibe nur die Zahl, ohne cm. Vergiss die Verknüpfung über Verein_ID nicht."},
+{id:6,tag:"WHERE",q:"Welche Spielerinnen haben ihre Heimspiele in der Halle „Riethsporthalle“? Gib Vornamen und Nachnamen aus.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Halle = 'Riethsporthalle'",
+ hint:"Die Halle steht in der Tabelle Verein. Filtere mit Verein.Halle = '…' und verknüpfe die Tabellen."},
+{id:7,tag:"AND",q:"Gib Vornamen, Nachnamen und Größe der Spielerinnen von „VfB Suhl LOTTO Thüringen“ aus, die größer als 190 cm sind.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name, Spielerin.Größe FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Name = 'VfB Suhl LOTTO Thüringen' AND Spielerin.Größe > 190",
+ hint:"Drei Bedingungen mit AND: Verknüpfung, Vereinsname und Größe."},
+{id:8,tag:"AND",q:"Gib Nachnamen, Geburtsdatum und Vereinsnamen der Spielerinnen aus, die ab dem 1. Januar 2003 geboren sind und größer als 185 cm sind.",
+ sql:"SELECT Spielerin.Name, Spielerin.GebDat, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Spielerin.GebDat >= '2003-01-01' AND Spielerin.Größe > 185",
+ hint:"Ein Datum schreibst du als Text in der Form 'JJJJ-MM-TT'. „ab dem 1. Januar 2003“ heißt >= '2003-01-01'."},
+{id:9,tag:"AND / OR",q:"Gib Vornamen, Nachnamen und Vereinsnamen aller Spielerinnen aus, die bei „Allianz MTV Stuttgart“ oder beim „USC Münster“ spielen.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND (Verein.Name = 'Allianz MTV Stuttgart' OR Verein.Name = 'USC Münster')",
+ hint:"AND bindet stärker als OR. Setze die beiden Vereinsbedingungen in Klammern: … AND (… OR …)."},
+{id:10,tag:"WHERE",q:"Gib Nachnamen, Vereinsnamen und Gründungsjahr für alle Spielerinnen aus, deren Verein vor 1960 gegründet wurde.",
+ sql:"SELECT Spielerin.Name, Verein.Name, Verein.Gründungsjahr FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Gründungsjahr < 1960",
+ hint:"„vor 1960“ heißt < 1960. Zahlen stehen ohne Anführungszeichen."},
+{id:11,tag:"DISTINCT",q:"Welche Vereine haben mindestens eine Spielerin, die 190 cm oder größer ist? Gib jeden Vereinsnamen nur einmal aus.",
+ sql:"SELECT DISTINCT Verein.Name FROM Verein, Spielerin WHERE Verein.Verein_ID = Spielerin.Verein_ID AND Spielerin.Größe >= 190",
+ hint:"Hat ein Verein mehrere solche Spielerinnen, erscheint er mehrfach. DISTINCT direkt nach SELECT entfernt die Doppelungen."},
+{id:12,tag:"DISTINCT",q:"In welchen Hallen sind Spielerinnen zu Hause, die vor dem 1. Januar 1999 geboren sind? Gib jede Halle nur einmal aus.",
+ sql:"SELECT DISTINCT Verein.Halle FROM Verein, Spielerin WHERE Verein.Verein_ID = Spielerin.Verein_ID AND Spielerin.GebDat < '1999-01-01'",
+ hint:"Früher geboren heißt kleineres Datum: GebDat < '1999-01-01'. Gegen Doppelungen hilft DISTINCT."},
+{id:13,tag:"ORDER BY",q:"Erstelle eine Größenliste: Nachname, Vereinsname und Größe aller Spielerinnen, die größte Spielerin zuerst.",
+ sql:"SELECT Spielerin.Name, Verein.Name, Spielerin.Größe FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID ORDER BY Spielerin.Größe DESC",order:[2],
+ hint:"ORDER BY steht ganz am Ende. Mit DESC sortierst du absteigend, also vom größten zum kleinsten Wert."},
+{id:14,tag:"ORDER BY",q:"Gib Vereinsnamen und Nachnamen aller Spielerinnen aus. Sortiere zuerst nach dem Vereinsnamen und innerhalb eines Vereins nach dem Nachnamen, jeweils von A bis Z.",
+ sql:"SELECT Verein.Name, Spielerin.Name FROM Verein, Spielerin WHERE Verein.Verein_ID = Spielerin.Verein_ID ORDER BY Verein.Name, Spielerin.Name",order:[0,1],
+ hint:"Hinter ORDER BY dürfen mehrere Spalten stehen, getrennt durch ein Komma. Die erste Spalte ist die wichtigste."},
+{id:15,tag:"LIKE",q:"Gib Vornamen, Nachnamen und Vereinsnamen aller Spielerinnen aus, deren Nachname mit „K“ beginnt.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Spielerin.Name LIKE 'K%'",
+ hint:"LIKE 'K%' findet alles, was mit K beginnt. Achte darauf, dass du den Namen aus der richtigen Tabelle prüfst."},
+{id:16,tag:"LIKE",q:"Gib Nachnamen und Vereinsnamen aller Spielerinnen aus, deren Vereinsname das Wort „Volleys“ enthält.",
+ sql:"SELECT Spielerin.Name, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Name LIKE '%Volleys%'",
+ hint:"Das Zeichen % steht für beliebig viele Zeichen. Für „enthält“ setzt du es davor und dahinter."},
+{id:17,tag:"LIKE + AND",q:"Gib Nachnamen, Größe und Halle der Spielerinnen aus, deren Hallenname auf „Arena“ endet und die mindestens 185 cm groß sind.",
+ sql:"SELECT Spielerin.Name, Spielerin.Größe, Verein.Halle FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Halle LIKE '%Arena' AND Spielerin.Größe >= 185",
+ hint:"„endet auf“: Das % steht nur vor dem Wort. Dazu kommen die Bedingung für die Größe und die Verknüpfung."},
+{id:18,tag:"LIKE + ORDER BY",q:"Gib Nachnamen, Geburtsdatum und Vereinsnamen aller Spielerinnen aus, die im Jahr 2004 geboren sind. Sortiere von der ältesten zur jüngsten Spielerin.",
+ sql:"SELECT Spielerin.Name, Spielerin.GebDat, Verein.Name FROM Spielerin, Verein WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Spielerin.GebDat LIKE '2004%' ORDER BY Spielerin.GebDat",order:[1],
+ hint:"Das Geburtsdatum beginnt mit dem Jahr: LIKE '2004%'. Die älteste Spielerin hat das kleinste Datum, also aufsteigend sortieren."},
+{id:19,tag:"SELECT + 3 Tabellen",q:"Welcher Verein nimmt an welchem Wettbewerb teil? Gib für jede Teilnahme den Vereinsnamen und den Namen des Wettbewerbs aus.",
+ sql:"SELECT Verein.Name, Wettbewerb.Name FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID",
+ hint:"In teilnahme stehen nur die beiden IDs. Verknüpfe teilnahme deshalb über Verein_ID mit Verein und über Wettbewerb_ID mit Wettbewerb."},
+{id:20,tag:"WHERE",q:"Gib die Verein_ID aller Vereine aus, die an der „CEV Champions League“ teilnehmen.",
+ sql:"SELECT teilnahme.Verein_ID FROM teilnahme, Wettbewerb WHERE teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'CEV Champions League'",
+ hint:"Die Verein_ID steht in teilnahme, der Name des Wettbewerbs in Wettbewerb. Verknüpfe beide über Wettbewerb_ID."},
+{id:21,tag:"3 Tabellen",q:"Gib Vereinsnamen und Trainer aller Vereine aus, die am „CEV Cup“ teilnehmen.",
+ sql:"SELECT Verein.Name, Verein.Trainer FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'CEV Cup'",
+ hint:"Drei Tabellen brauchen zwei Verknüpfungen: Verein.Verein_ID = teilnahme.Verein_ID und teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID."},
+{id:22,tag:"AND / OR + 3 Tabellen",q:"Gib Vereinsnamen und Wettbewerbsnamen für alle Teilnahmen an der „CEV Champions League“ oder am „CEV Challenge Cup“ aus.",
+ sql:"SELECT Verein.Name, Wettbewerb.Name FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND (Wettbewerb.Name = 'CEV Champions League' OR Wettbewerb.Name = 'CEV Challenge Cup')",
+ hint:"Verknüpfe zuerst die drei Tabellen. Setze dann die beiden Wettbewerbsbedingungen in Klammern und verbinde sie mit OR."},
+{id:23,tag:"LIKE + 3 Tabellen",q:"Gib Namen, Gründungsjahr und Halle der Vereine aus, die vor 1991 gegründet wurden und an einem Wettbewerb teilnehmen, dessen Name mit „CEV“ beginnt.",
+ sql:"SELECT Verein.Name, Verein.Gründungsjahr, Verein.Halle FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Verein.Gründungsjahr < 1991 AND Wettbewerb.Name LIKE 'CEV%'",
+ hint:"Verein und Wettbewerb hängen nur über teilnahme zusammen. Nach den zwei Verknüpfungen folgen < 1991 und LIKE 'CEV%'."},
+{id:24,tag:"ORDER BY + 3 Tabellen",q:"Gib Vereinsnamen, Wettbewerbsnamen und Startjahr aller Teilnahmen aus, bei denen das Startjahr des Wettbewerbs nach 1960 liegt. Das späteste Startjahr soll zuerst stehen.",
+ sql:"SELECT Verein.Name, Wettbewerb.Name, Wettbewerb.Startjahr FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Startjahr > 1960 ORDER BY Wettbewerb.Startjahr DESC",order:[2],
+ hint:"Das Startjahr steht in Wettbewerb. Der Weg von Verein zu Wettbewerb führt über teilnahme. Sortiert wird am Ende mit ORDER BY … DESC."},
+{id:25,tag:"DISTINCT + 3 Tabellen",q:"An welchen Wettbewerben nehmen Vereine teil, die nach 1991 gegründet wurden? Gib jeden Wettbewerbsnamen nur einmal aus.",
+ sql:"SELECT DISTINCT Wettbewerb.Name FROM Wettbewerb, teilnahme, Verein WHERE Wettbewerb.Wettbewerb_ID = teilnahme.Wettbewerb_ID AND teilnahme.Verein_ID = Verein.Verein_ID AND Verein.Gründungsjahr > 1991",
+ hint:"Der Weg führt von Verein über teilnahme zu Wettbewerb. DISTINCT verhindert, dass ein Wettbewerb mehrfach erscheint."},
+{id:26,tag:"SELECT *",q:"Gib alle Spalten der Tabellen teilnahme und Wettbewerb aus. Jede Teilnahme soll nur mit dem passenden Wettbewerb erscheinen.",
+ sql:"SELECT * FROM teilnahme, Wettbewerb WHERE teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID",
+ hint:"Alle Spalten bekommst du mit *. Die gemeinsame Spalte der beiden Tabellen ist Wettbewerb_ID."},
+{id:27,tag:"4 Tabellen",q:"Gib Vornamen, Nachnamen und Vereinsnamen aller Spielerinnen aus, deren Verein an der „CEV Champions League“ teilnimmt.",
+ sql:"SELECT Spielerin.Vorname, Spielerin.Name, Verein.Name FROM Spielerin, Verein, teilnahme, Wettbewerb WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'CEV Champions League'",
+ hint:"Gehe Schritt für Schritt: Spielerin → Verein → teilnahme → Wettbewerb. Vier Tabellen brauchen drei Verknüpfungen."},
+{id:28,tag:"4 Tabellen",q:"Gib Nachnamen, Größe, Vereinsnamen und Wettbewerbsnamen aller Spielerinnen aus, die mindestens 188 cm groß sind und deren Verein an einem Wettbewerb teilnimmt, dessen Name mit „CEV“ beginnt. Die größte Spielerin zuerst.",
+ sql:"SELECT Spielerin.Name, Spielerin.Größe, Verein.Name, Wettbewerb.Name FROM Spielerin, Verein, teilnahme, Wettbewerb WHERE Spielerin.Verein_ID = Verein.Verein_ID AND Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Spielerin.Größe >= 188 AND Wettbewerb.Name LIKE 'CEV%' ORDER BY Spielerin.Größe DESC",order:[1],
+ hint:"Drei Verknüpfungen, dann Größe >= 188 und LIKE 'CEV%', zum Schluss ORDER BY … DESC."},
+{id:29,tag:"DISTINCT + 3 Tabellen",q:"In welchen Wettbewerben können Spielerinnen antreten, die vor dem 1. Januar 1995 geboren sind? Gib jeden Wettbewerbsnamen nur einmal aus.",
+ sql:"SELECT DISTINCT Wettbewerb.Name FROM Spielerin, teilnahme, Wettbewerb WHERE Spielerin.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Spielerin.GebDat < '1995-01-01'",
+ hint:"Die Spalte Verein_ID gibt es in Spielerin und in teilnahme. Damit kannst du beide Tabellen direkt verknüpfen. Weiter zu Wettbewerb geht es über Wettbewerb_ID."},
+{id:30,tag:"LIKE + ORDER BY",q:"Gib Namen, Gründungsjahr und Trainer der Vereine aus, die am „DVV-Pokal“ teilnehmen und deren Name mit „S“ beginnt. Der älteste Verein soll zuerst stehen.",
+ sql:"SELECT Verein.Name, Verein.Gründungsjahr, Verein.Trainer FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'DVV-Pokal' AND Verein.Name LIKE 'S%' ORDER BY Verein.Gründungsjahr",order:[1],
+ hint:"Der älteste Verein hat das kleinste Gründungsjahr. Für „beginnt mit S“ schreibst du LIKE 'S%'."}
+];
+if (typeof module !== "undefined") module.exports = AUFGABEN;
+</script>
+<script>
+// Prüflogik: läuft in der Seite und (zum Testen neuer Daten) in Node.
+// Test neuer Daten:  npm i sql.js@1.10.3 && node pruefung.js
+const SCHEMA = {
+  Verein: ["Verein_ID", "Name", "Gründungsjahr", "Halle", "Trainer"],
+  Spielerin: ["Spielerin_ID", "Vorname", "Name", "GebDat", "Größe", "Verein_ID"],
+  Wettbewerb: ["Wettbewerb_ID", "Name", "Startjahr"],
+  teilnahme: ["Verein_ID", "Wettbewerb_ID"]
+};
+const DDL = `PRAGMA foreign_keys = ON;
+CREATE TABLE Verein (Verein_ID INTEGER PRIMARY KEY, Name TEXT NOT NULL UNIQUE, Gründungsjahr INTEGER NOT NULL, Halle TEXT NOT NULL, Trainer TEXT NOT NULL);
+CREATE TABLE Spielerin (Spielerin_ID INTEGER PRIMARY KEY, Vorname TEXT NOT NULL, Name TEXT NOT NULL, GebDat TEXT NOT NULL, Größe INTEGER NOT NULL, Verein_ID INTEGER NOT NULL REFERENCES Verein(Verein_ID));
+CREATE TABLE Wettbewerb (Wettbewerb_ID INTEGER PRIMARY KEY, Name TEXT NOT NULL UNIQUE, Startjahr INTEGER NOT NULL);
+CREATE TABLE teilnahme (Verein_ID INTEGER NOT NULL REFERENCES Verein(Verein_ID), Wettbewerb_ID INTEGER NOT NULL REFERENCES Wettbewerb(Wettbewerb_ID), PRIMARY KEY (Verein_ID, Wettbewerb_ID));`;
+const MAX_ZEILEN = 20000;
+
+function makePruefer(SQL, daten) {
+  const build = d => {
+    const db = new SQL.Database(); db.run(DDL);
+    for (const t of Object.keys(SCHEMA)) {
+      const st = db.prepare(`INSERT INTO ${t} VALUES (${SCHEMA[t].map(() => "?").join(",")})`);
+      d[t].forEach(r => st.run(r)); st.free();
+    }
+    return db;
+  };
+  // Vergleichsdaten: Werte gegeneinander verschoben. So fallen Abfragen auf, die nur zufällig passen.
+  const rot = (rows, col, n) => rows.map((r, i) => rows[(i + n) % rows.length][col]);
+  const mix = d => {
+    const V = rot(d.Verein, 2, 5), HA = rot(d.Verein, 3, 4), S = d.Spielerin, gr = rot(S, 4, 7), ge = rot(S, 3, 11), vi = rot(S, 5, 9), sj = rot(d.Wettbewerb, 2, 1), wn = rot(d.Wettbewerb, 1, 2);
+    return {
+      Verein: d.Verein.map((r, i) => [r[0], r[1], V[i], HA[i], r[4]]),
+      Spielerin: S.map((r, i) => [r[0], r[1], r[2], ge[i], gr[i], vi[i]]),
+      Wettbewerb: d.Wettbewerb.map((r, i) => [r[0], wn[i], sj[i]]),
+      teilnahme: d.Verein.flatMap((v, i) => d.Wettbewerb.filter((w, j) => (i + j) % 3 !== 0).map(w => [v[0], w[0]]))
+    };
+  };
+  const dbs = [build(daten), build(mix(daten))];
+  const run = (sql, k = 0) => {
+    const st = dbs[k].prepare(sql), rows = []; let mehr = false;
+    try { const cols = st.getColumnNames(); while (st.step()) { if (rows.length >= MAX_ZEILEN) { mehr = true; break; } rows.push(st.get()); } return { cols, rows, mehr }; }
+    finally { st.free(); }
+  };
+
+  const S = "\u0001", key = r => r.map(v => typeof v + v).join(S);
+  // Spalten dürfen in beliebiger Reihenfolge stehen: passende Zuordnung suchen. null = keine gefunden
+  function match(stu, ref) {
+    const n = ref.cols.length;
+    if (stu.cols.length !== n || stu.rows.length !== ref.rows.length) return null;
+    const sig = (R, i) => R.rows.map(r => typeof r[i] + r[i]).sort().join(S);
+    const ss = stu.cols.map((_, i) => sig(stu, i)), rs = ref.cols.map((_, i) => sig(ref, i));
+    const want = ref.rows.map(key).sort().join("\n"); let tries = 0;
+    const go = p => {
+      if (p.length === n) return ++tries < 500 && stu.rows.map(r => key(p.map(i => r[i]))).sort().join("\n") === want ? p : null;
+      const c = p.length, cand = ss.map((_, i) => i).filter(i => !p.includes(i) && ss[i] === rs[c]).sort((a, b) => (b === c) - (a === c));
+      for (const i of cand) { const r = go([...p, i]); if (r) return r; if (tries >= 500) return null; }
+      return null;
+    };
+    return go([]);
+  }
+  const sorted = (stu, ref, p, order) => stu.rows.every((r, z) => order.every(i => r[p[i]] === ref.rows[z][i]));
+
+  // Aufbau der Abfrage grob lesen (ohne Texte in Anführungszeichen)
+  function lesen(sql) {
+    const s = sql.replace(/'(?:[^']|'')*'/g, "''").replace(/\s+/g, " ");
+    const from = (s.match(/\bfrom\b(.*?)(?=\bwhere\b|\border by\b|$)/i) || [, ""])[1];
+    const alias = {}, tabs = new Set();
+    for (const m of from.matchAll(/\b(Verein|Spielerin|Wettbewerb|teilnahme)\b(?!\s*\.)(?:\s+(?:as\s+)?(?!(?:join|inner|left|cross|natural|on|as)\b)([A-Za-z_]\w*))?/gi)) {
+      const t = m[1].toLowerCase(); tabs.add(t); alias[t] = t; if (m[2]) alias[m[2].toLowerCase()] = t;
+    }
+    const links = new Set();
+    for (const m of s.matchAll(/(?:(\w+)\s*\.\s*)?(\w+)\s*=\s*(?:(\w+)\s*\.\s*)?(\w+)/g)) {
+      const a = alias[(m[1] || "").toLowerCase()], b = alias[(m[3] || "").toLowerCase()], c = m[2].toLowerCase(), d = m[4].toLowerCase();
+      if (c !== d || !a || !b || a === b) continue;
+      const pair = [a, b].sort().join("+");
+      if (LINK[pair] && c === (pair === "teilnahme+wettbewerb" ? "wettbewerb_id" : "verein_id")) links.add(pair);
+    }
+    return { s, tabs, links, join: /\bjoin\b/i.test(s) };
+  }
+  const LINK = {
+    "spielerin+verein": "Spielerin.Verein_ID = Verein.Verein_ID",
+    "teilnahme+verein": "Verein.Verein_ID = teilnahme.Verein_ID",
+    "spielerin+teilnahme": "Spielerin.Verein_ID = teilnahme.Verein_ID",
+    "teilnahme+wettbewerb": "teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID"
+  };
+  // Verknüpfungen, die noch fehlen. Umwege zählen: Verein und teilnahme können auch über Spielerin verbunden sein.
+  function offeneLinks(L) {
+    const grp = {}; for (const t of L.tabs) grp[t] = t;
+    for (const l of L.links) { const [a, b] = l.split("+"), von = grp[a], zu = grp[b]; for (const t in grp) if (grp[t] === von) grp[t] = zu; }
+    return Object.keys(LINK).filter(l => { const [a, b] = l.split("+"); return grp[a] && grp[b] && grp[a] !== grp[b]; });
+  }
+  const NAMEN = { verein: "Verein", spielerin: "Spielerin", wettbewerb: "Wettbewerb", teilnahme: "teilnahme" };
+
+  function fehlertext(msg) {
+    let m;
+    if (m = msg.match(/ambiguous column name: (.+)/i)) {
+      const c = m[1].split(".").pop(), ts = Object.keys(SCHEMA).filter(t => SCHEMA[t].some(x => x.toLowerCase() === c.toLowerCase()));
+      return `Die Spalte \`${m[1]}\` gibt es in mehreren deiner Tabellen. Schreibe den Tabellennamen davor, zum Beispiel \`${ts[0] || "Verein"}.${c}\`.`;
+    }
+    if (m = msg.match(/no such column: (.+)/i)) {
+      const [t, c] = m[1].includes(".") ? m[1].split(".") : [null, m[1]];
+      const real = t && Object.keys(SCHEMA).find(x => x.toLowerCase() === t.toLowerCase());
+      if (real && SCHEMA[real].some(x => x.toLowerCase() === c.toLowerCase())) return `Du verwendest \`${m[1]}\`, aber die Tabelle \`${real}\` steht nicht hinter FROM (oder hat dort einen Kurznamen).`;
+      if (real) return `Die Tabelle \`${real}\` hat keine Spalte \`${c}\`. Vorhanden sind: \`${SCHEMA[real].join(", ")}\`.`;
+      const inT = Object.keys(SCHEMA).filter(x => SCHEMA[x].some(y => y.toLowerCase() === c.toLowerCase()));
+      if (!t && inT.length) return `Die Spalte \`${c}\` gehört zur Tabelle \`${inT.join("` oder `")}\`. Diese Tabelle fehlt hinter FROM.`;
+      return `Die Spalte \`${m[1]}\` gibt es nicht. Prüfe die Schreibweise in den Tabellen oben. Falls es ein Text sein soll, setze ihn in Anführungszeichen, zum Beispiel \`'${c}'\`.`;
+    }
+    if (m = msg.match(/no such table: (.+)/i)) return `Die Tabelle \`${m[1]}\` gibt es nicht. Vorhanden sind: \`${Object.keys(SCHEMA).join(", ")}\`.`;
+    if (m = msg.match(/near "(.*?)": syntax error/i)) return `Der Aufbau stimmt bei \`${m[1]}\` nicht. Prüfe die Stelle direkt davor: Fehlt ein Komma, ein AND oder ein Anführungszeichen? Die Reihenfolge ist \`SELECT … FROM … WHERE … ORDER BY …\`.`;
+    if (/unrecognized token/i.test(msg)) return "Ein Text ist nicht abgeschlossen oder ein Zeichen passt nicht. Hat jedes Anführungszeichen ein Gegenstück?";
+    if (/incomplete input/i.test(msg)) return "Die Abfrage ist unvollständig. Fehlt am Ende ein Wert, eine Klammer oder eine Spalte?";
+    if (/no tables specified/i.test(msg)) return "Es fehlt FROM mit den Tabellen, aus denen die Daten kommen.";
+    return `Die Datenbank meldet: \`${msg}\``;
+  }
+
+  // Ergebnis: { ok, titel, text, res }
+  function pruefe(a, eingabe) {
+    const sql = eingabe.replace(/[‘’‚‛´]/g, "'").replace(/[“”„]/g, '"').trim().replace(/;\s*$/, "").trim();
+    const nein = (text, res, titel) => ({ ok: false, titel: titel || "Noch nicht richtig", text, res });
+    if (!sql) return { leer: true, ok: false, titel: "Noch leer", text: "Schreibe zuerst eine Abfrage in das Feld." };
+    if (!/^select\b/i.test(sql)) return nein("Jede Abfrage beginnt hier mit `SELECT`.");
+    if (/;\s*\S/.test(sql.replace(/'(?:[^']|'')*'/g, "''"))) return nein("Bitte schicke nur eine Abfrage ab. Entferne alles nach dem Semikolon.");
+    let stu; try { stu = run(sql); } catch (e) { return nein(fehlertext(e.message), null, "Fehler in der Abfrage"); }
+    const ref = run(a.sql), L = lesen(sql), R = lesen(a.sql);
+    const fehlt = [...R.tabs].filter(t => !L.tabs.has(t)), offen = offeneLinks(L);
+    const kurz = fehlt.map(t => `\`${NAMEN[t]}\``).join(" und ");
+    const viele = stu.mehr || stu.rows.length > ref.rows.length;
+
+    const p = stu.mehr ? null : match(stu, ref);
+    if (p) {
+      if (a.order && !sorted(stu, ref, p, a.order)) return nein(/\border by\b/i.test(L.s) ? "Die Zeilen stimmen, nur die Reihenfolge noch nicht. Prüfe die Sortierspalte und die Richtung (ASC oder DESC)." : "Die Zeilen stimmen, jetzt fehlt noch die Sortierung. Welcher Befehl gehört ans Ende der Abfrage?", stu);
+      if (L.tabs.size < 2) return nein(`Das Ergebnis passt, aber deine Abfrage nutzt nur eine Tabelle. Löse die Aufgabe auch mit ${kurz}, ohne Werte aus den Tabellen oben abzulesen.`, stu, "Fast geschafft");
+      const s2 = run(sql, 1), r2 = run(a.sql, 1), p2 = s2.mehr ? null : match(s2, r2);
+      if (!p2 || (a.order && !sorted(s2, r2, p2, a.order))) {
+        const t = fehlt.length ? `Verwende auch ${kurz}, statt Werte aus den Tabellen oben abzulesen.` : offen.length ? `Prüfe die Verknüpfung \`${LINK[offen[0]]}\`.` : a.order && p2 ? "Prüfe die Sortierung mit ORDER BY." : /\bdistinct\b/i.test(a.sql) && !/\bdistinct\b/i.test(sql) ? "Was passiert, wenn ein Wert mehrfach vorkommt?" : "Prüfe, ob du jede Bedingung aus der Aufgabe umgesetzt hast.";
+        return nein(`Dein Ergebnis passt nur zufällig zu den aktuellen Daten. Mit anderen Daten wäre es falsch. ${t}`, stu, "Fast geschafft");
+      }
+      return { ok: true, titel: "Richtig!", text: "Deine Abfrage liefert genau das gesuchte Ergebnis.", res: stu };
+    }
+    // Fehlende Verknüpfung zuerst: der häufigste Fehler bei mehreren Tabellen
+    if (viele && offen.length && !(L.join && /\b(using|natural)\b/i.test(L.s))) return nein(`Du bekommst zu viele Zeilen, weil jede Zeile der einen Tabelle mit jeder Zeile der anderen kombiniert wird. Verknüpfe \`${NAMEN[offen[0].split("+")[0]]}\` und \`${NAMEN[offen[0].split("+")[1]]}\` in WHERE über die Spalte, die beide gemeinsam haben.`, stu);
+    if (fehlt.length) return nein(`Für diese Aufgabe brauchst du auch ${kurz}. Ergänze das hinter FROM, mit Komma getrennt, und verknüpfe die Tabellen in WHERE.`, stu);
+    if (stu.cols.length !== ref.cols.length) {
+      const n = ref.cols.length;
+      return nein(/select\s+(distinct\s+)?\*/i.test(L.s) ? `Mit \`*\` gibst du alle Spalten aus. Gesucht ${n === 1 ? "ist nur eine Spalte" : `sind nur ${n} Spalten`}. Schreibe sie einzeln hinter SELECT.` : `Dein Ergebnis hat ${stu.cols.length} ${stu.cols.length === 1 ? "Spalte" : "Spalten"}, gesucht ${n === 1 ? "ist eine" : `sind ${n}`}. Lies noch einmal nach, was ausgegeben werden soll.`, stu);
+    }
+    if (/\blike\b/i.test(L.s) && /like\s*'[^']*\*[^']*'/i.test(sql)) return nein("Der Platzhalter bei LIKE ist das Prozentzeichen `%`, nicht der Stern.", stu);
+    if (/=\s*'[^']*%[^']*'/.test(sql)) return nein("Der Platzhalter `%` funktioniert nur mit `LIKE`, nicht mit `=`.", stu);
+    if (!stu.rows.length) return nein("Deine Abfrage findet keine einzige Zeile. Prüfe die Schreibweise der Texte (genau wie in der Tabelle) und ob sich Bedingungen widersprechen. Eine Spalte kann nicht gleichzeitig zwei Werte haben, dafür brauchst du OR.", stu);
+    if (viele) {
+      if (/\bdistinct\b/i.test(a.sql) && !/\bdistinct\b/i.test(L.s) && match({ cols: stu.cols, rows: [...new Map(stu.rows.map(r => [key(r), r])).values()] }, ref)) return nein("Fast! Einige Einträge kommen mehrfach vor. Mit welchem Schlüsselwort nach SELECT entfernst du Doppelungen?", stu);
+      if (/\band\b/i.test(L.s) && /\bor\b/i.test(L.s) && !/\([^)]*\bor\b[^)]*\)/i.test(L.s)) return nein("Du bekommst zu viele Zeilen. AND wird vor OR ausgewertet. Setze die Bedingungen mit OR in Klammern.", stu);
+      return nein(`Dein Ergebnis hat ${stu.rows.length} Zeilen, gesucht ${ref.rows.length === 1 ? "ist 1" : `sind ${ref.rows.length}`}. Fehlt eine Bedingung oder ist eine zu weit gefasst?`, stu);
+    }
+    if (stu.rows.length < ref.rows.length) {
+      if (/\bdistinct\b/i.test(L.s) && !/\bdistinct\b/i.test(a.sql)) return nein("Durch DISTINCT gehen Zeilen verloren, die hier gebraucht werden.", stu);
+      return nein(`Dein Ergebnis hat ${stu.rows.length} ${stu.rows.length === 1 ? "Zeile" : "Zeilen"}, gesucht sind ${ref.rows.length}. Ist eine Bedingung zu streng, zum Beispiel > statt >= oder AND statt OR?`, stu);
+    }
+    return nein("Die Anzahl der Zeilen stimmt, der Inhalt aber nicht. Prüfe, ob du die richtigen Spalten aus der richtigen Tabelle ausgibst. `Name` gibt es zum Beispiel in mehreren Tabellen.", stu);
+  }
+  return { run, pruefe };
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { makePruefer, SCHEMA };
+  if (require.main === module) require("sql.js/dist/sql-asm.js")().then(SQL => {
+    const D = require("./daten.js"), A = require("./aufgaben.js"), F = [], ok = (b, t) => { if (!b) F.push(t); };
+    ok(D.Verein.length === 12, "Es müssen genau 12 Vereine sein");
+    ok(/^\d{4}\/\d\d$/.test(D.saison) && /^\d{4}-\d\d-\d\d$/.test(D.stand), "saison oder stand hat das falsche Format");
+    for (const v of D.Verein) ok(D.Spielerin.filter(s => s[5] === v[0]).length >= 2, `${v[1]}: weniger als 2 Spielerinnen`);
+    for (const s of D.Spielerin) ok(/^(19|20)\d\d-[01]\d-[0-3]\d$/.test(s[3]) && Number.isInteger(s[4]) && s[4] > 140 && s[4] < 220, `Spielerin ${s[2]}: Datum oder Größe ungültig`);
+    ok(A.length === 30 && new Set(A.map(a => a.id)).size === 30, "Es müssen 30 Aufgaben sein");
+    try {
+      const P = makePruefer(SQL, D);
+      for (const a of A) {
+        const n = P.run(a.sql).rows.length; ok(n > 0, `Aufgabe ${a.id}: Musterlösung findet keine Zeile`);
+        const r = P.pruefe(a, a.sql); ok(r.ok, `Aufgabe ${a.id}: Musterlösung wird abgelehnt`);
+        if (process.argv.includes("-v")) console.log(a.id, n, P.run(a.sql, 1).rows.length, a.tag);
+      }
+    } catch (e) { F.push("Datenbank: " + e.message); }
+    console.log(F.length ? "FEHLER\n" + F.join("\n") : "OK: alle Prüfungen bestanden"); process.exit(F.length ? 1 : 0);
+  });
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"NULL").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const txt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const body=rows=>`<tbody>${rows.map(r=>`<tr>${r.map(v=>`<td${typeof v==="number"?' class="n"':""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+const de=d=>d.split("-").reverse().join(".");
+
+// Tabellen in Tabs
+const KEYS={Verein:{pk:["Verein_ID"],fk:[]},Spielerin:{pk:["Spielerin_ID"],fk:["Verein_ID"]},Wettbewerb:{pk:["Wettbewerb_ID"],fk:[]},teilnahme:{pk:["Verein_ID","Wettbewerb_ID"],fk:["Verein_ID","Wettbewerb_ID"]}};
+const NOTE={
+  Verein:"Alle Vereine der 1. Volleyball-Bundesliga der Frauen, Saison "+DATEN.saison+". Gründungsjahr = Gründung des Vereins oder seiner Volleyball-Abteilung.",
+  Spielerin:"Auswahl aus jedem Verein. Größe = Körpergröße in cm. Verein_ID verweist auf die Tabelle Verein.",
+  Wettbewerb:"Startjahr = Jahr, in dem die erste Saison des Wettbewerbs begann, auch unter früherem Namen.",
+  teilnahme:"Verbindet Verein und Wettbewerb. Der Primärschlüssel besteht aus beiden Spalten, jede ist zugleich Fremdschlüssel."};
+const N=6;let tab="Verein",all=false;
+// Trikots auf dem Spielfeld: [Tabelle, x%, y%, Buchstabe]
+$("field").insertAdjacentHTML("beforeend",[["Spielerin",14,75,"S"],["Verein",40,25,"V"],["Wettbewerb",80,75,"W"]].map(([t,x,y,b])=>`<button type="button" class="p${y<50?" up":""}" data-t="${t}" style="left:${x}%;top:${y}%" aria-label="Tabelle ${t} zeigen"><svg viewBox="0 0 100 98" aria-hidden="true"><path d="M26 2H37Q38 17 50 17T63 2H74Q74 26 87 36L85 96H15L13 36Q26 26 26 2Z"/><text x="50" y="74">${b}</text></svg>${t}</button>`).join(""));
+const drawTab=()=>{
+  const c=SCHEMA[tab],k=KEYS[tab],rows=DATEN[tab];
+  $("tabs").innerHTML=Object.keys(SCHEMA).map(t=>`<button type="button" role="tab" id="tab-${t}" data-t="${t}" aria-controls="panel" aria-selected="${t===tab}" tabindex="${t===tab?0:-1}">${t}</button>`).join("");
+  $("panel").setAttribute("aria-labelledby","tab-"+tab);
+  for(const b of $("field").querySelectorAll("[data-t]"))b.setAttribute("aria-pressed",b.dataset.t===tab);
+  $("data").innerHTML=`<thead><tr>${c.map((n,i)=>`<th scope="col" class="${typeof rows[0][i]==="number"?"n":""}"><span class="${k.pk.includes(n)?"pk ":""}${k.fk.includes(n)?"fkey":""}">${n}</span>${k.pk.includes(n)?'<small title="Primärschlüssel">PK</small>':""}${k.fk.includes(n)?'<small class="fk" title="Fremdschlüssel">FK</small>':""}</th>`).join("")}</tr></thead>`+body(all?rows:rows.slice(0,N));
+  $("tabNote").textContent=`${NOTE[tab]} Primärschlüssel (PK) sind unterstrichen, Fremdschlüssel (FK) haben eine gestrichelte Linie über dem Namen. Datenstand: ${de(DATEN.stand)}.`;
+  $("more").hidden=rows.length<=N;$("more").textContent=all?"Nur Ausschnitt zeigen":`Alle ${rows.length} Zeilen zeigen`;
+};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;all=false;drawTab();$("tab-"+tab).focus()}});
+$("tabs").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const T=Object.keys(SCHEMA);tab=T[(T.indexOf(tab)+d+T.length)%T.length];all=false;drawTab();$("tab-"+tab).focus()});
+$("field").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;all=false;drawTab()}});
+$("more").addEventListener("click",()=>{all=!all;drawTab();$("panel").scrollTop=0});
+drawTab();
+
+// Lernstand (nur in diesem Browser)
+const KEY="sqlvolleyball.v1",ids=AUFGABEN.map(a=>a.id),byId=Object.fromEntries(AUFGABEN.map(a=>[a.id,a]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={solved:[],order:null,pos:0,drafts:{}};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+if(!Array.isArray(st.order)||st.order.length!==ids.length||!ids.every(i=>st.order.includes(i))){st.order=mix(ids);st.pos=0}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let P=null,fails=0;
+const cur=()=>byId[st.order[st.pos]],done=id=>st.solved.includes(id);
+
+const fb=(cls,titel,html,btn)=>{$("fb").innerHTML=`<div class="fb ${cls}"><strong>${titel}</strong>${html}${btn||""}</div>`};
+const stand=()=>{
+  const a=cur(),d=done(a.id);
+  $("solvedNum").textContent=st.solved.length;$("openNum").textContent=ids.length-st.solved.length;
+  $("tag").hidden=!d;
+  $("dots").innerHTML=st.order.map((id,i)=>`<button type="button" data-i="${i}" class="${done(id)?"done ":""}${i===st.pos?"cur":""}"${i===st.pos?' aria-current="true"':""} aria-label="Aufgabe ${i+1}${done(id)?", gelöst":""}">${i+1}</button>`).join("");
+};
+const show=()=>{
+  const a=cur();fails=0;
+  $("tt").textContent=`Aufgabe ${st.pos+1} von ${ids.length}`;$("q").textContent=a.q;$("sql").value=st.drafts[a.id]||"";
+  $("fb").innerHTML=$("res").innerHTML="";$("sol").hidden=true;
+  $("prev").disabled=st.pos===0;$("next").disabled=st.pos===ids.length-1;
+  stand();save();
+};
+const zuOffener=()=>{for(let k=1;k<=ids.length;k++){const i=(st.pos+k)%ids.length;if(!done(st.order[i])){st.pos=i;show();$("sql").focus();return}}};
+
+const check=()=>{
+  if(!P)return;
+  const a=cur(),r=P.pruefe(a,$("sql").value);
+  $("res").innerHTML="";
+  if(r.leer){fb("",r.titel,`<p>${txt(r.text)}</p>`);return}
+  if(r.res){const R=r.res,n=R.rows.length,z=R.mehr?`mehr als ${n} Zeilen`:n===1?"1 Zeile":n+" Zeilen";
+    $("res").innerHTML=`<p>Dein Ergebnis: ${z}${n>50?", die ersten 50 werden gezeigt":""}</p>`+(n?`<div class="box" tabindex="0"><table><thead><tr>${R.cols.map((c,i)=>`<th scope="col"${typeof R.rows[0][i]==="number"?' class="n"':""}>${esc(c)}</th>`).join("")}</tr></thead>${body(R.rows.slice(0,50))}</table></div>`:"")}
+  if(r.ok){
+    if(!done(a.id))st.solved.push(a.id);
+    save();stand();
+    const fertig=st.solved.length===ids.length;
+    fb("ok",r.titel,`<p>${txt(r.text)}${fertig?" Du hast alle 30 Aufgaben gelöst!":""}</p>`,fertig?"":'<button type="button" class="primary" data-weiter>Nächste offene Aufgabe</button>');
+  }else{
+    fails++;
+    fb("bad",r.titel,`<p>${txt(r.text)}</p>${fails>=2?`<p><b>Tipp:</b> ${txt(a.hint)}</p>`:""}`);
+    if(fails>=3)$("sol").hidden=false;
+  }
+};
+$("check").addEventListener("click",check);
+$("fb").addEventListener("click",e=>{if(e.target.closest("[data-weiter]"))zuOffener()});
+$("sql").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();check()}});
+$("sql").addEventListener("input",()=>{st.drafts[cur().id]=$("sql").value;save()});
+$("hint").addEventListener("click",()=>fb("","Tipp",`<p>${txt(cur().hint)}</p>`));
+$("sol").addEventListener("click",()=>fb("","Eine mögliche Lösung",`<pre>${esc(cur().sql.replace(/ (FROM|WHERE|AND|ORDER BY) /g,"\n$1 "))};</pre>`));
+$("prev").addEventListener("click",()=>{if(st.pos>0){st.pos--;show()}});
+$("next").addEventListener("click",()=>{if(st.pos<ids.length-1){st.pos++;show()}});
+$("dots").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){st.pos=+b.dataset.i;show()}});
+$("shuffle").addEventListener("click",()=>{st.order=mix(ids);st.pos=0;show()});
+show();
+
+// Datenbank erst nach dem ersten Bild laden
+const fehler=()=>{$("check").textContent="Nicht verfügbar";fb("bad","Die Datenbank konnte nicht geladen werden","<p>Prüfe die Internetverbindung und lade die Seite neu.</p>")};
+const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js";
+s.onerror=fehler;
+s.onload=()=>initSqlJs().then(SQL=>{P=makePruefer(SQL,DATEN);$("check").disabled=false;$("check").textContent="Abfrage abschicken"}).catch(e=>{console.error(e);fehler()});
+document.body.append(s);
+}
+</script>
+</body>
+</html>

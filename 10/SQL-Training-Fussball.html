@@ -4,116 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQL-Training: Bundesliga - Abfragen über mehrere Tabellen</title>
-<meta name="claude:search" content="Übungs-Web-App für den Informatikunterricht: Schülerinnen und Schüler schreiben SQL-Abfragen über mehrere Tabellen (Verein, Spieler, Wettbewerb, teilnahme) mit Daten der Fußball-Bundesliga. 30 Aufgaben in zufälliger Reihenfolge zu SELECT, WHERE, AND, OR, DISTINCT, ORDER BY und LIKE werden sofort geprüft, mit Hinweisen bei Fehlern. Grünes Spielfeld-Design mit Tabellen in Tabs, Aufgabenkarte und Eingabefeld.">
+<meta name="claude:search" content="Übungs-Web-App für den Informatikunterricht: Schülerinnen und Schüler schreiben SQL-Abfragen über mehrere Tabellen (Verein, Spieler, Wettbewerb, teilnahme) mit Daten der Fußball-Bundesliga. 30 Aufgaben in zufälliger Reihenfolge zu SELECT, WHERE, AND, OR, DISTINCT, ORDER BY und LIKE werden sofort geprüft, mit Hinweisen bei Fehlern. Die ganze Seite ist ein Fußballfeld mit Anzeigetafel, Tabellen als Trikots und Aufgaben als Rückennummern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0f1712);--panel:light-dark(#fff,#16221a);--ink:light-dark(#13201a,#e8efe9);--mute:light-dark(#53645a,#9fb2a6);--line:light-dark(#d3ddd6,#2a3a30);--soft:light-dark(#e8f1ea,#1b2b21);--pitch:#176b3a;--pitch2:#1f7d45;--chalk:#f5f8f2;--acc:#f2c230;--ok:light-dark(#137a3c,#5fd48c);--okbg:light-dark(#e5f5ea,#173323);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fcebea,#3a1c1a);--code:light-dark(#f0f3ef,#0b120e)}
+:root{color-scheme:light dark;--g1:light-dark(#1c7a43,#0e3a20);--g2:light-dark(#1a7340,#0c351d);--deep:light-dark(#0d4a27,#071f11);--panel:light-dark(#fff,#13211a);--ink:light-dark(#10211a,#eaf2ec);--mute:light-dark(#4b6054,#a5b8ab);--line:light-dark(#d2dfd6,#2c4035);--soft:light-dark(#eef5f0,#1a2c22);--red:#d3202a;--shirt:light-dark(#dbe8df,#2b4335);--done:light-dark(#1a7340,#2a9156);--card:#ffd21f;--badbg:light-dark(#fff7d1,#33300f);--okbg:light-dark(#e0f4e7,#143a24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;font-variant-ligatures:none}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
-.wrap{max-width:1100px;margin:0 auto}
-.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+body{margin:0;background:repeating-linear-gradient(180deg,var(--g1) 0 90px,var(--g2) 90px 180px);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto}
+.band{padding:0 max(4vw,16px) clamp(24px,3.5vw,40px)}
 code,textarea,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
 code{font-size:.9em;overflow-wrap:anywhere}
-button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button:hover:not(:disabled){border-color:var(--mute)}button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mute)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.hero{background:repeating-linear-gradient(90deg,var(--pitch) 0 80px,#1c7240 80px 160px);color:var(--chalk);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-90px;top:50%;width:240px;height:240px;border:3px solid rgba(255,255,255,.22);border-radius:50%;transform:translateY(-50%);pointer-events:none}
-.hero .wrap{position:relative;z-index:1}
-.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
-.hero h1{font-size:clamp(32px,5vw,48px)}
-.hero p{margin:6px 0 0;max-width:60ch}
-.score{display:flex;gap:10px;align-items:center;font:600 17px/1.15 "Barlow Condensed",sans-serif}
-.score b{background:#0c2416;color:var(--acc);font-size:32px;line-height:1.2;padding:4px 14px;border-radius:8px;font-variant-numeric:tabular-nums}
-.bar{height:8px;background:rgba(0,0,0,.28);border-radius:99px;margin-top:18px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.hero{color:#fff;padding-top:clamp(24px,3.5vw,44px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 44px;align-items:center}
+h1{font-size:clamp(34px,4.6vw,52px)}
+.hero p{margin:12px 0 20px;max-width:46ch;font-size:17px}
+.board{display:inline-grid;grid-template-columns:auto auto;background:#0b1a12;border-radius:10px;box-shadow:inset 0 0 0 3px #2d4437,0 10px 0 -4px rgb(0 0 0/.25);padding:10px 8px 12px;text-align:center}
+.board div{padding:0 20px;font:600 16px/1.2 "Saira Condensed",sans-serif;color:#cfe0d5}
+.board div+div{border-left:2px solid #2d4437}
+.board b{display:block;font-weight:700;font-size:50px;line-height:1;color:var(--card);font-variant-numeric:tabular-nums;min-width:1.15em}
+.field{position:relative;aspect-ratio:560/320}
+.field svg.f{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.p{position:absolute;transform:translate(-50%,-46%);background:none!important;border:0;padding:0;min-height:0;width:24%;color:#fff;font:700 clamp(15px,1.7vw,19px)/1.2 "Saira Condensed",sans-serif}
+.p svg{display:block;width:62%;margin:0 auto 3px;filter:drop-shadow(0 5px 0 rgb(0 0 0/.22));transition:transform .18s}
+.p.up{display:flex;flex-direction:column-reverse}.p.up svg{margin:3px auto 0}
+.p:hover svg{transform:translateY(-4px)}
+.p path{fill:#fff}.p text{fill:#10211a;font:800 44px "Saira Condensed",sans-serif;text-anchor:middle}
+.p[aria-pressed=true] path{fill:var(--red)}.p[aria-pressed=true] text{fill:#fff}
+@media(max-width:680px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.field{max-width:520px;width:100%}.board b{font-size:42px}}
 </style>
 <header class="hero band"><div class="wrap">
-  <div class="top">
-    <div><h1>SQL-Training: Bundesliga - Abfragen über mehrere Tabellen</h1><p>Jede Aufgabe verbindet mindestens zwei Tabellen. Schau dir die Daten an und schreibe eine passende Abfrage.</p></div>
-    <div class="score" aria-live="polite"><b id="solvedNum">0</b><span>von 30<br>gelöst</span></div>
+  <div>
+    <h1>SQL-Training: Bundesliga - Abfragen über mehrere Tabellen</h1>
+    <p>Jede Aufgabe verbindet mindestens zwei Tabellen. Schau dir die Daten an und schreibe eine passende Abfrage.</p>
+    <div class="board" aria-live="polite"><div><b id="solvedNum">0</b>gelöst</div><div><b id="openNum">30</b>offen</div></div>
   </div>
-  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+  <div class="field" id="field" role="group" aria-label="Beziehungen zwischen den Tabellen">
+    <svg class="f" viewBox="0 0 560 320" aria-hidden="true">
+      <g fill="none" stroke="#fff" stroke-width="3" opacity=".6"><rect x="2" y="2" width="556" height="316"/><path d="M280 2V318"/><circle cx="280" cy="160" r="52"/><path d="M2 76H74V244H2M558 76H486V244H558M2 118H28V202H2M558 118H532V202H558"/><path d="M74 130a40 40 0 0 1 0 60M486 130a40 40 0 0 0 0 60"/></g>
+      <g fill="none" stroke="#ffd21f" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"><path d="M112 200L180 124"/><path d="M234 124L318 200"/><path d="M382 200L440 124"/></g>
+      <g fill="#ffd21f" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text x="108" y="184">N</text><text x="160" y="126">1</text><text x="258" y="126">1</text><text x="322" y="182">N</text><text x="376" y="182">N</text><text x="420" y="126">1</text></g>
+    </svg>
+  </div>
 </div></header>
 
 <style>
-.tabs{display:flex;gap:4px;overflow-x:auto;padding:3px 3px 0}
-.tabs button{flex:none;border-radius:10px 10px 0 0;border-bottom:0;padding:0 16px;font:600 15px "JetBrains Mono",monospace;background:var(--soft);color:var(--mute)}
-.tabs button[aria-selected=true]{background:var(--pitch2);border-color:var(--pitch2);color:var(--chalk)}
-.tabs button:focus-visible{outline-offset:-3px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:400px}
-.tabs+.box{border-top:3px solid var(--pitch2);border-radius:0 0 12px 12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:3px 0 0}
+.tabs button{flex:none;border:0;border-radius:8px 8px 0 0;padding:0 18px;font:600 15px "JetBrains Mono",monospace;background:var(--deep);color:#fff}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 5px 0 var(--red)}
+.tabs button:focus-visible{outline-offset:-4px}
+.sheet{background:var(--panel);border-radius:0 0 12px 12px;padding:0 0 14px;box-shadow:0 8px 0 rgb(0 0 0/.16)}
+.box{overflow:auto;max-height:400px}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
-th,td{padding:7px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-th{position:sticky;top:0;background:var(--soft);font:600 14px "JetBrains Mono",monospace}
+th,td{padding:8px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--soft);font:600 14px "JetBrains Mono",monospace;padding-block:10px}
 th span{display:inline-block;line-height:1.3;padding:2px 0;border:0 solid currentColor}
 th .pk{border-bottom-width:2px}th .fkey{border-top:2px dashed currentColor}
-th small{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;font:600 13px Barlow,sans-serif;background:var(--acc);color:#1b1a0e}
-th small.fk{background:var(--pitch);color:var(--chalk)}
+th small{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font:600 13px Barlow,sans-serif;background:var(--card);color:#10211a}
+th small.fk{background:#1a7340;color:#fff}
 .n{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr:nth-child(even) td{background:light-dark(#f7faf7,#1a271f)}
-.under{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:10px}
+tbody tr:hover td{background:var(--soft)}
+.under{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 18px 0}
 .note{font-size:14px;color:var(--mute);margin:0;max-width:75ch}
 </style>
 <section class="band" aria-label="Tabellen"><div class="wrap">
   <div class="tabs" role="tablist" aria-label="Tabelle auswählen" id="tabs"></div>
-  <div class="box" role="tabpanel" id="panel" tabindex="0"><table id="data"></table></div>
-  <div class="under"><p class="note" id="tabNote"></p><button id="more" type="button"></button></div>
+  <div class="sheet">
+    <div class="box" role="tabpanel" id="panel" tabindex="0"><table id="data"></table></div>
+    <div class="under"><p class="note" id="tabNote"></p><button id="more" type="button"></button></div>
+  </div>
 </div></section>
 
 <style>
-.task{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.th{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
-.th h2{font-size:26px}
-.tag{font-size:14px;font-weight:600;background:var(--acc);color:#1b1a0e;padding:3px 12px;border-radius:99px}
-.tb{padding:20px}
-.q{font-size:clamp(18px,2.2vw,21px);font-weight:500;line-height:1.45;margin:0 0 16px;max-width:70ch}
+.task{background:var(--panel);border-radius:12px;padding:clamp(18px,3vw,34px);box-shadow:0 8px 0 rgb(0 0 0/.16)}
+.th{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.th h2{font-size:clamp(26px,3vw,32px)}
+.tag{font-size:14px;font-weight:600;background:var(--done);color:#fff;padding:2px 12px;border-radius:99px}
+.q{font-size:clamp(19px,2.3vw,23px);font-weight:500;line-height:1.4;margin:10px 0 20px;max-width:64ch}
 .lab{display:block;font-weight:600;margin-bottom:6px}
-textarea{display:block;width:100%;min-height:136px;resize:vertical;font-size:16px;line-height:1.5;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink)}
-.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-.primary{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}.primary:hover:not(:disabled){background:var(--pitch2)}
-.fb{margin-top:16px;border-radius:10px;padding:14px 16px;border:1px solid var(--line);background:var(--code)}
-.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--badbg);border-color:var(--bad)}
-.fb strong{display:block;font-size:18px}.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
-.fb p{margin:4px 0 0;max-width:75ch}
-.fb pre{margin:8px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.fb button{margin-top:12px}
-.res{margin-top:16px}.res p{margin:0 0 6px;font-weight:600}.res .box{max-height:300px}
-.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.nav #shuffle{margin-left:auto}
-.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:16px}
-.dots button{padding:0;font-size:15px;border-radius:8px}
-.dots .done{background:var(--acc);border-color:var(--acc);color:#1b1a0e}
-.dots .cur{box-shadow:inset 0 0 0 3px var(--pitch2)}
-@media(max-width:600px){.act .primary{flex:1 0 100%}.kbd{display:none}.tb{padding:16px}.nav #shuffle{margin-left:0}}
+textarea{display:block;width:100%;min-height:140px;resize:vertical;font-size:17px;line-height:1.55;padding:14px 16px;border:0;border-radius:8px;background:#0b1a12;color:#f3fbf5;caret-color:var(--card)}
+textarea::placeholder{color:#93aa9c}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.primary{background:var(--red);border-color:var(--red);color:#fff;padding:0 24px}.primary:hover:not(:disabled){background:#b01820;border-color:#b01820}
+.fb{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;margin-top:18px;border-radius:10px;padding:16px 18px;background:var(--soft);animation:rein .25s ease-out}
+.fb>*{grid-column:2}
+.fb::before{content:"";grid-column:1;grid-row:1/9;width:0;margin-right:-18px}
+.fb.bad{background:var(--badbg)}.fb.ok{background:var(--okbg)}
+.fb.bad::before{width:32px;height:46px;margin:2px 4px 0 2px;border-radius:4px;background:linear-gradient(115deg,#ffe15c 45%,var(--card) 45%);box-shadow:2px 3px 0 rgb(0 0 0/.22);transform:rotate(9deg)}
+.fb.ok::before{width:46px;height:46px;margin:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Ccircle cx='23' cy='23' r='21.500' fill='%23fff' stroke='%2310211a' stroke-width='2'/%3E%3Cpath d='M23 14l9 6.500-3.400 10.500h-11.200L14 20.500z' fill='%2310211a'/%3E%3Cpath d='M23 14V2M32 20.500l11-4M28.600 31l7 9.500M17.400 31l-7 9.500M14 20.500l-11-4' stroke='%2310211a' stroke-width='2'/%3E%3C/svg%3E") center/cover;animation:ball .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes rein{from{opacity:0;transform:translateY(6px)}}
+@keyframes ball{from{transform:translateX(min(60vw,520px)) rotate(540deg)}}
+.fb strong{font:700 23px/1.2 "Saira Condensed",sans-serif}
+.fb p{margin:4px 0 0;max-width:72ch}
+.fb pre{margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb button{margin-top:10px;justify-self:start}
+.fb.ok,.res{overflow:hidden}
+.res{margin-top:18px}.res p{margin:0 0 6px;font-weight:600}.res .box{max-height:300px;border:1px solid var(--line);border-radius:8px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;padding-top:22px;border-top:2px solid var(--line)}.nav #shuffle{margin-left:auto}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px 4px;margin-top:18px}
+.dots button{position:relative;z-index:0;border:0;background:none;padding:6px 0 0;height:56px;font:800 21px/1 "Saira Condensed",sans-serif;color:var(--ink)}
+.dots button::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 28px);background:var(--shirt);clip-path:polygon(30% 5%,40% 0,50% 9%,60% 0,70% 5%,100% 22%,88% 46%,77% 40%,77% 100%,23% 100%,23% 40%,12% 46%,0 22%);transition:transform .15s}
+.dots button:hover::before{transform:translateY(-3px)}
+.dots .done{color:#fff}.dots .done::before{background:var(--done)}
+.dots .cur{color:#fff}.dots .cur::before{background:var(--red)}
+@media(max-width:600px){.act .primary{flex:1 0 100%}.kbd{display:none}.nav #shuffle{margin-left:0}.fb{padding:14px;column-gap:12px}.fb::before{margin-right:-12px}.dots{grid-template-columns:repeat(6,minmax(0,1fr))}.dots button::before{inset:0 max(0px,calc(50% - 28px))}}
 </style>
-<section class="band" style="padding-top:0" aria-labelledby="tt"><div class="wrap"><div class="task">
+<main class="band" aria-labelledby="tt"><div class="wrap"><div class="task">
   <div class="th"><h2 id="tt">Aufgabe 1 von 30</h2><span class="tag" id="tag" hidden>Gelöst</span></div>
-  <div class="tb">
-    <p class="q" id="q">Die Datenbank wird geladen …</p>
-    <label class="lab" for="sql">Deine SQL-Abfrage</label>
-    <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="SELECT …"></textarea>
-    <div class="act">
-      <button class="primary" id="check" type="button" disabled>Datenbank lädt …</button>
-      <button id="hint" type="button">Tipp</button>
-      <button id="sol" type="button" hidden>Lösung zeigen</button>
-      <span class="note kbd">Strg + Enter schickt ab</span>
-    </div>
-    <div id="fb" role="status" aria-live="polite"></div>
-    <div class="res" id="res"></div>
-    <div class="nav"><button id="prev" type="button">Vorherige</button><button id="next" type="button">Nächste</button><button id="shuffle" type="button">Neu mischen</button></div>
-    <div class="dots" id="dots" role="group" aria-label="Alle Aufgaben"></div>
+  <p class="q" id="q">Die Datenbank wird geladen …</p>
+  <label class="lab" for="sql">Deine SQL-Abfrage</label>
+  <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="SELECT …"></textarea>
+  <div class="act">
+    <button class="primary" id="check" type="button" disabled>Datenbank lädt …</button>
+    <button id="hint" type="button">Tipp</button>
+    <button id="sol" type="button" hidden>Lösung zeigen</button>
+    <span class="note kbd">Strg + Enter schickt ab</span>
   </div>
-</div></div></section>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div class="res" id="res"></div>
+  <div class="nav"><button id="prev" type="button">Vorherige</button><button id="next" type="button">Nächste</button><button id="shuffle" type="button">Neu mischen</button></div>
+  <div class="dots" id="dots" role="group" aria-label="Alle Aufgaben"></div>
+</div></div></main>
 
 <script>/* daten.js */
 // Datenbestand der Übungs-App. Diese Datei wird automatisch aktualisiert.
@@ -518,16 +541,20 @@ const NOTE={
   Wettbewerb:"Preisgeld = Prämie in Euro, die der Sieger für das Finale bekommt.",
   teilnahme:"Verbindet Verein und Wettbewerb. Der Primärschlüssel besteht aus beiden Spalten, jede ist zugleich Fremdschlüssel."};
 const N=6;let tab="Verein",all=false;
+// Trikots auf dem Spielfeld: [Tabelle, x%, y%, Buchstabe]
+$("field").insertAdjacentHTML("beforeend",[["Spieler",16,75,"S"],["Verein",37,25,"V"],["teilnahme",62.5,75,"t"],["Wettbewerb",83,25,"W"]].map(([t,x,y,b])=>`<button type="button" class="p${y<50?" up":""}" data-t="${t}" style="left:${x}%;top:${y}%" aria-label="Tabelle ${t} zeigen"><svg viewBox="0 0 100 98" aria-hidden="true"><path d="M30 6 L40 2 Q50 11 60 2 L70 6 L97 22 L86 45 L76 40 V96 H24 V40 L14 45 L3 22Z"/><text x="50" y="74">${b}</text></svg>${t}</button>`).join(""));
 const drawTab=()=>{
   const c=SCHEMA[tab],k=KEYS[tab],rows=DATEN[tab];
   $("tabs").innerHTML=Object.keys(SCHEMA).map(t=>`<button type="button" role="tab" id="tab-${t}" data-t="${t}" aria-controls="panel" aria-selected="${t===tab}" tabindex="${t===tab?0:-1}">${t}</button>`).join("");
   $("panel").setAttribute("aria-labelledby","tab-"+tab);
+  for(const b of $("field").querySelectorAll("[data-t]"))b.setAttribute("aria-pressed",b.dataset.t===tab);
   $("data").innerHTML=`<thead><tr>${c.map((n,i)=>`<th scope="col" class="${typeof rows[0][i]==="number"?"n":""}"><span class="${k.pk.includes(n)?"pk ":""}${k.fk.includes(n)?"fkey":""}">${n}</span>${k.pk.includes(n)?'<small title="Primärschlüssel">PK</small>':""}${k.fk.includes(n)?'<small class="fk" title="Fremdschlüssel">FK</small>':""}</th>`).join("")}</tr></thead>`+body(all?rows:rows.slice(0,N));
   $("tabNote").textContent=`${NOTE[tab]} Primärschlüssel (PK) sind unterstrichen, Fremdschlüssel (FK) haben eine gestrichelte Linie über dem Namen. Datenstand: ${de(DATEN.stand)}.`;
   $("more").hidden=rows.length<=N;$("more").textContent=all?"Nur Ausschnitt zeigen":`Alle ${rows.length} Zeilen zeigen`;
 };
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;all=false;drawTab();$("tab-"+tab).focus()}});
 $("tabs").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const T=Object.keys(SCHEMA);tab=T[(T.indexOf(tab)+d+T.length)%T.length];all=false;drawTab();$("tab-"+tab).focus()});
+$("field").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;all=false;drawTab()}});
 $("more").addEventListener("click",()=>{all=!all;drawTab();$("panel").scrollTop=0});
 drawTab();
 
@@ -544,7 +571,7 @@ const cur=()=>byId[st.order[st.pos]],done=id=>st.solved.includes(id);
 const fb=(cls,titel,html,btn)=>{$("fb").innerHTML=`<div class="fb ${cls}"><strong>${titel}</strong>${html}${btn||""}</div>`};
 const stand=()=>{
   const a=cur(),d=done(a.id);
-  $("solvedNum").textContent=st.solved.length;$("barFill").style.width=st.solved.length/ids.length*100+"%";
+  $("solvedNum").textContent=st.solved.length;$("openNum").textContent=ids.length-st.solved.length;
   $("tag").hidden=!d;
   $("dots").innerHTML=st.order.map((id,i)=>`<button type="button" data-i="${i}" class="${done(id)?"done ":""}${i===st.pos?"cur":""}"${i===st.pos?' aria-current="true"':""} aria-label="Aufgabe ${i+1}${done(id)?", gelöst":""}">${i+1}</button>`).join("");
 };

@@ -280,40 +280,40 @@ const AUFGABEN = [
  sql:"SELECT Spieler.Name, Spieler.GebDat, Verein.Name FROM Spieler, Verein WHERE Spieler.Verein_ID = Verein.Verein_ID AND Spieler.GebDat LIKE '2002%' ORDER BY Spieler.GebDat",order:[1],
  hint:"Das Geburtsdatum beginnt mit dem Jahr: LIKE '2002%'. Der älteste Spieler hat das kleinste Datum, also aufsteigend sortieren."},
 {id:19,tag:"SELECT + 3 Tabellen",q:"Welcher Verein nimmt an welchem Wettbewerb teil? Gib für jede Teilnahme den Vereinsnamen und den Namen des Wettbewerbs aus.",
- sql:"SELECT Verein.Name, Wettbewerb.Name FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID",
- hint:"In teilnahme stehen nur die beiden IDs. Verknüpfe teilnahme deshalb über Verein_ID mit Verein und über Wettbewerbs_ID mit Wettbewerb."},
+ sql:"SELECT Verein.Name, Wettbewerb.Name FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID",
+ hint:"In teilnahme stehen nur die beiden IDs. Verknüpfe teilnahme deshalb über Verein_ID mit Verein und über Wettbewerb_ID mit Wettbewerb."},
 {id:20,tag:"WHERE",q:"Gib die Verein_ID aller Vereine aus, die an der „UEFA Champions League“ teilnehmen.",
- sql:"SELECT teilnahme.Verein_ID FROM teilnahme, Wettbewerb WHERE teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Wettbewerb.Name = 'UEFA Champions League'",
- hint:"Die Verein_ID steht in teilnahme, der Name des Wettbewerbs in Wettbewerb. Verknüpfe beide über Wettbewerbs_ID."},
+ sql:"SELECT teilnahme.Verein_ID FROM teilnahme, Wettbewerb WHERE teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'UEFA Champions League'",
+ hint:"Die Verein_ID steht in teilnahme, der Name des Wettbewerbs in Wettbewerb. Verknüpfe beide über Wettbewerb_ID."},
 {id:21,tag:"3 Tabellen",q:"Gib Vereinsnamen und Trainer aller Vereine aus, die an der „UEFA Champions League“ teilnehmen.",
- sql:"SELECT Verein.Name, Verein.Trainer FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Wettbewerb.Name = 'UEFA Champions League'",
- hint:"Drei Tabellen brauchen zwei Verknüpfungen: Verein.Verein_ID = teilnahme.Verein_ID und teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID."},
+ sql:"SELECT Verein.Name, Verein.Trainer FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'UEFA Champions League'",
+ hint:"Drei Tabellen brauchen zwei Verknüpfungen: Verein.Verein_ID = teilnahme.Verein_ID und teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID."},
 {id:22,tag:"AND / OR + 3 Tabellen",q:"Gib Vereinsnamen und Wettbewerbsnamen für alle Teilnahmen an der „UEFA Europa League“ oder der „UEFA Conference League“ aus.",
- sql:"SELECT Verein.Name, Wettbewerb.Name FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND (Wettbewerb.Name = 'UEFA Europa League' OR Wettbewerb.Name = 'UEFA Conference League')",
+ sql:"SELECT Verein.Name, Wettbewerb.Name FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND (Wettbewerb.Name = 'UEFA Europa League' OR Wettbewerb.Name = 'UEFA Conference League')",
  hint:"Verknüpfe zuerst die drei Tabellen. Setze dann die beiden Wettbewerbsbedingungen in Klammern und verbinde sie mit OR."},
 {id:23,tag:"LIKE + 3 Tabellen",q:"Gib Namen, Gründungsjahr und Stadion der Vereine aus, die vor 1905 gegründet wurden und an einem Wettbewerb teilnehmen, dessen Name mit „UEFA“ beginnt.",
- sql:"SELECT Verein.Name, Verein.Gründungsjahr, Verein.Stadion FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Verein.Gründungsjahr < 1905 AND Wettbewerb.Name LIKE 'UEFA%'",
+ sql:"SELECT Verein.Name, Verein.Gründungsjahr, Verein.Stadion FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Verein.Gründungsjahr < 1905 AND Wettbewerb.Name LIKE 'UEFA%'",
  hint:"Verein und Wettbewerb hängen nur über teilnahme zusammen. Nach den zwei Verknüpfungen folgen < 1905 und LIKE 'UEFA%'."},
 {id:24,tag:"ORDER BY + 3 Tabellen",q:"Gib Vereinsnamen, Wettbewerbsnamen und Preisgeld aller Teilnahmen aus, bei denen es mehr als 10000000 Euro Preisgeld gibt. Das höchste Preisgeld soll zuerst stehen.",
- sql:"SELECT Verein.Name, Wettbewerb.Name, Wettbewerb.Preisgeld FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Wettbewerb.Preisgeld > 10000000 ORDER BY Wettbewerb.Preisgeld DESC",order:[2],
+ sql:"SELECT Verein.Name, Wettbewerb.Name, Wettbewerb.Preisgeld FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Preisgeld > 10000000 ORDER BY Wettbewerb.Preisgeld DESC",order:[2],
  hint:"Schreibe die Zahl ohne Punkte: 10000000. Der Weg von Verein zu Wettbewerb führt über teilnahme. Sortiert wird am Ende mit ORDER BY … DESC."},
 {id:25,tag:"DISTINCT + 3 Tabellen",q:"An welchen Wettbewerben nehmen Vereine teil, die nach 1905 gegründet wurden? Gib jeden Wettbewerbsnamen nur einmal aus.",
- sql:"SELECT DISTINCT Wettbewerb.Name FROM Wettbewerb, teilnahme, Verein WHERE Wettbewerb.Wettbewerbs_ID = teilnahme.Wettbewerbs_ID AND teilnahme.Verein_ID = Verein.Verein_ID AND Verein.Gründungsjahr > 1905",
+ sql:"SELECT DISTINCT Wettbewerb.Name FROM Wettbewerb, teilnahme, Verein WHERE Wettbewerb.Wettbewerb_ID = teilnahme.Wettbewerb_ID AND teilnahme.Verein_ID = Verein.Verein_ID AND Verein.Gründungsjahr > 1905",
  hint:"Der Weg führt von Verein über teilnahme zu Wettbewerb. DISTINCT verhindert, dass ein Wettbewerb mehrfach erscheint."},
 {id:26,tag:"SELECT *",q:"Gib alle Spalten der Tabellen teilnahme und Wettbewerb aus. Jede Teilnahme soll nur mit dem passenden Wettbewerb erscheinen.",
- sql:"SELECT * FROM teilnahme, Wettbewerb WHERE teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID",
- hint:"Alle Spalten bekommst du mit *. Die gemeinsame Spalte der beiden Tabellen ist Wettbewerbs_ID."},
+ sql:"SELECT * FROM teilnahme, Wettbewerb WHERE teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID",
+ hint:"Alle Spalten bekommst du mit *. Die gemeinsame Spalte der beiden Tabellen ist Wettbewerb_ID."},
 {id:27,tag:"4 Tabellen",q:"Gib Vornamen, Nachnamen und Vereinsnamen aller Spieler aus, deren Verein an der „UEFA Champions League“ teilnimmt.",
- sql:"SELECT Spieler.Vorname, Spieler.Name, Verein.Name FROM Spieler, Verein, teilnahme, Wettbewerb WHERE Spieler.Verein_ID = Verein.Verein_ID AND Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Wettbewerb.Name = 'UEFA Champions League'",
+ sql:"SELECT Spieler.Vorname, Spieler.Name, Verein.Name FROM Spieler, Verein, teilnahme, Wettbewerb WHERE Spieler.Verein_ID = Verein.Verein_ID AND Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'UEFA Champions League'",
  hint:"Gehe Schritt für Schritt: Spieler → Verein → teilnahme → Wettbewerb. Vier Tabellen brauchen drei Verknüpfungen."},
 {id:28,tag:"4 Tabellen",q:"Gib Nachnamen, Tore, Vereinsnamen und Wettbewerbsnamen aller Spieler aus, die mindestens 5 Tore geschossen haben und deren Verein an einem Wettbewerb teilnimmt, dessen Name mit „UEFA“ beginnt. Die meisten Tore zuerst.",
- sql:"SELECT Spieler.Name, Spieler.Tore, Verein.Name, Wettbewerb.Name FROM Spieler, Verein, teilnahme, Wettbewerb WHERE Spieler.Verein_ID = Verein.Verein_ID AND Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Spieler.Tore >= 5 AND Wettbewerb.Name LIKE 'UEFA%' ORDER BY Spieler.Tore DESC",order:[1],
+ sql:"SELECT Spieler.Name, Spieler.Tore, Verein.Name, Wettbewerb.Name FROM Spieler, Verein, teilnahme, Wettbewerb WHERE Spieler.Verein_ID = Verein.Verein_ID AND Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Spieler.Tore >= 5 AND Wettbewerb.Name LIKE 'UEFA%' ORDER BY Spieler.Tore DESC",order:[1],
  hint:"Drei Verknüpfungen, dann Tore >= 5 und LIKE 'UEFA%', zum Schluss ORDER BY … DESC."},
 {id:29,tag:"DISTINCT + 3 Tabellen",q:"In welchen Wettbewerben können Spieler antreten, die ab dem 1. Januar 2002 geboren sind? Gib jeden Wettbewerbsnamen nur einmal aus.",
- sql:"SELECT DISTINCT Wettbewerb.Name FROM Spieler, teilnahme, Wettbewerb WHERE Spieler.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Spieler.GebDat >= '2002-01-01'",
- hint:"Die Spalte Verein_ID gibt es in Spieler und in teilnahme. Damit kannst du beide Tabellen direkt verknüpfen. Weiter zu Wettbewerb geht es über Wettbewerbs_ID."},
+ sql:"SELECT DISTINCT Wettbewerb.Name FROM Spieler, teilnahme, Wettbewerb WHERE Spieler.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Spieler.GebDat >= '2002-01-01'",
+ hint:"Die Spalte Verein_ID gibt es in Spieler und in teilnahme. Damit kannst du beide Tabellen direkt verknüpfen. Weiter zu Wettbewerb geht es über Wettbewerb_ID."},
 {id:30,tag:"LIKE + ORDER BY",q:"Gib Namen, Gründungsjahr und Trainer der Vereine aus, die am „DFB-Pokal“ teilnehmen und deren Name mit „1.“ beginnt. Der älteste Verein soll zuerst stehen.",
- sql:"SELECT Verein.Name, Verein.Gründungsjahr, Verein.Trainer FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID AND Wettbewerb.Name = 'DFB-Pokal' AND Verein.Name LIKE '1.%' ORDER BY Verein.Gründungsjahr",order:[1],
+ sql:"SELECT Verein.Name, Verein.Gründungsjahr, Verein.Trainer FROM Verein, teilnahme, Wettbewerb WHERE Verein.Verein_ID = teilnahme.Verein_ID AND teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID AND Wettbewerb.Name = 'DFB-Pokal' AND Verein.Name LIKE '1.%' ORDER BY Verein.Gründungsjahr",order:[1],
  hint:"Der älteste Verein hat das kleinste Gründungsjahr. Für „beginnt mit 1.“ schreibst du LIKE '1.%'."}
 ];
 if (typeof module !== "undefined") module.exports = AUFGABEN;
@@ -324,14 +324,14 @@ if (typeof module !== "undefined") module.exports = AUFGABEN;
 const SCHEMA = {
   Verein: ["Verein_ID", "Name", "Gründungsjahr", "Stadion", "Trainer"],
   Spieler: ["Spieler_ID", "Vorname", "Name", "GebDat", "Tore", "Verein_ID"],
-  Wettbewerb: ["Wettbewerbs_ID", "Name", "Preisgeld"],
-  teilnahme: ["Verein_ID", "Wettbewerbs_ID"]
+  Wettbewerb: ["Wettbewerb_ID", "Name", "Preisgeld"],
+  teilnahme: ["Verein_ID", "Wettbewerb_ID"]
 };
 const DDL = `PRAGMA foreign_keys = ON;
 CREATE TABLE Verein (Verein_ID INTEGER PRIMARY KEY, Name TEXT NOT NULL UNIQUE, Gründungsjahr INTEGER NOT NULL, Stadion TEXT NOT NULL, Trainer TEXT NOT NULL);
 CREATE TABLE Spieler (Spieler_ID INTEGER PRIMARY KEY, Vorname TEXT NOT NULL, Name TEXT NOT NULL, GebDat TEXT NOT NULL, Tore INTEGER NOT NULL, Verein_ID INTEGER NOT NULL REFERENCES Verein(Verein_ID));
-CREATE TABLE Wettbewerb (Wettbewerbs_ID INTEGER PRIMARY KEY, Name TEXT NOT NULL UNIQUE, Preisgeld INTEGER NOT NULL);
-CREATE TABLE teilnahme (Verein_ID INTEGER NOT NULL REFERENCES Verein(Verein_ID), Wettbewerbs_ID INTEGER NOT NULL REFERENCES Wettbewerb(Wettbewerbs_ID), PRIMARY KEY (Verein_ID, Wettbewerbs_ID));`;
+CREATE TABLE Wettbewerb (Wettbewerb_ID INTEGER PRIMARY KEY, Name TEXT NOT NULL UNIQUE, Preisgeld INTEGER NOT NULL);
+CREATE TABLE teilnahme (Verein_ID INTEGER NOT NULL REFERENCES Verein(Verein_ID), Wettbewerb_ID INTEGER NOT NULL REFERENCES Wettbewerb(Wettbewerb_ID), PRIMARY KEY (Verein_ID, Wettbewerb_ID));`;
 const MAX_ZEILEN = 20000;
 
 function makePruefer(SQL, daten) {
@@ -392,7 +392,7 @@ function makePruefer(SQL, daten) {
       const a = alias[(m[1] || "").toLowerCase()], b = alias[(m[3] || "").toLowerCase()], c = m[2].toLowerCase(), d = m[4].toLowerCase();
       if (c !== d || !a || !b || a === b) continue;
       const pair = [a, b].sort().join("+");
-      if (LINK[pair] && c === (pair === "teilnahme+wettbewerb" ? "wettbewerbs_id" : "verein_id")) links.add(pair);
+      if (LINK[pair] && c === (pair === "teilnahme+wettbewerb" ? "wettbewerb_id" : "verein_id")) links.add(pair);
     }
     return { s, tabs, links, join: /\bjoin\b/i.test(s) };
   }
@@ -400,7 +400,7 @@ function makePruefer(SQL, daten) {
     "spieler+verein": "Spieler.Verein_ID = Verein.Verein_ID",
     "teilnahme+verein": "Verein.Verein_ID = teilnahme.Verein_ID",
     "spieler+teilnahme": "Spieler.Verein_ID = teilnahme.Verein_ID",
-    "teilnahme+wettbewerb": "teilnahme.Wettbewerbs_ID = Wettbewerb.Wettbewerbs_ID"
+    "teilnahme+wettbewerb": "teilnahme.Wettbewerb_ID = Wettbewerb.Wettbewerb_ID"
   };
   // Verknüpfungen, die noch fehlen. Umwege zählen: Verein und teilnahme können auch über Spieler verbunden sein.
   function offeneLinks(L) {
@@ -511,7 +511,7 @@ const body=rows=>`<tbody>${rows.map(r=>`<tr>${r.map(v=>`<td${typeof v==="number"
 const de=d=>d.split("-").reverse().join(".");
 
 // Tabellen in Tabs
-const KEYS={Verein:{pk:["Verein_ID"],fk:[]},Spieler:{pk:["Spieler_ID"],fk:["Verein_ID"]},Wettbewerb:{pk:["Wettbewerbs_ID"],fk:[]},teilnahme:{pk:["Verein_ID","Wettbewerbs_ID"],fk:["Verein_ID","Wettbewerbs_ID"]}};
+const KEYS={Verein:{pk:["Verein_ID"],fk:[]},Spieler:{pk:["Spieler_ID"],fk:["Verein_ID"]},Wettbewerb:{pk:["Wettbewerb_ID"],fk:[]},teilnahme:{pk:["Verein_ID","Wettbewerb_ID"],fk:["Verein_ID","Wettbewerb_ID"]}};
 const NOTE={
   Verein:"Alle Vereine der Bundesliga-Saison "+DATEN.saison+".",
   Spieler:"Auswahl aus jedem Verein. Tore = Bundesliga-Tore der Saison "+DATEN.saison+". Verein_ID verweist auf die Tabelle Verein.",

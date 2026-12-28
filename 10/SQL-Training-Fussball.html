@@ -54,8 +54,8 @@ h1{font-size:clamp(34px,4.6vw,52px)}
   <div class="field" id="field" role="group" aria-label="Beziehungen zwischen den Tabellen">
     <svg class="f" viewBox="0 0 560 320" aria-hidden="true">
       <g fill="none" stroke="#fff" stroke-width="3" opacity=".6"><rect x="2" y="2" width="556" height="316"/><path d="M280 2V318"/><circle cx="280" cy="160" r="52"/><path d="M2 76H74V244H2M558 76H486V244H558M2 118H28V202H2M558 118H532V202H558"/><path d="M74 130a40 40 0 0 1 0 60M486 130a40 40 0 0 0 0 60"/></g>
-      <g fill="none" stroke="#ffd21f" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"><path d="M112 200L180 124"/><path d="M234 124L318 200"/><path d="M382 200L440 124"/></g>
-      <g fill="#ffd21f" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text x="108" y="184">N</text><text x="160" y="126">1</text><text x="258" y="126">1</text><text x="322" y="182">N</text><text x="376" y="182">N</text><text x="420" y="126">1</text></g>
+      <g fill="none" stroke="#ffd21f" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"><path d="M106 200L196 122"/><path d="M254 122L414 204"/></g>
+      <g fill="#ffd21f" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text x="106" y="184">N</text><text x="174" y="126">1</text><text x="308" y="136">N</text><text x="404" y="184">M</text></g>
     </svg>
   </div>
 </div></header>
@@ -542,7 +542,7 @@ const NOTE={
   teilnahme:"Verbindet Verein und Wettbewerb. Der Primärschlüssel besteht aus beiden Spalten, jede ist zugleich Fremdschlüssel."};
 const N=6;let tab="Verein",all=false;
 // Trikots auf dem Spielfeld: [Tabelle, x%, y%, Buchstabe]
-$("field").insertAdjacentHTML("beforeend",[["Spieler",16,75,"S"],["Verein",37,25,"V"],["teilnahme",62.5,75,"t"],["Wettbewerb",83,25,"W"]].map(([t,x,y,b])=>`<button type="button" class="p${y<50?" up":""}" data-t="${t}" style="left:${x}%;top:${y}%" aria-label="Tabelle ${t} zeigen"><svg viewBox="0 0 100 98" aria-hidden="true"><path d="M30 6 L40 2 Q50 11 60 2 L70 6 L97 22 L86 45 L76 40 V96 H24 V40 L14 45 L3 22Z"/><text x="50" y="74">${b}</text></svg>${t}</button>`).join(""));
+$("field").insertAdjacentHTML("beforeend",[["Spieler",14,75,"S"],["Verein",40,25,"V"],["Wettbewerb",80,75,"W"]].map(([t,x,y,b])=>`<button type="button" class="p${y<50?" up":""}" data-t="${t}" style="left:${x}%;top:${y}%" aria-label="Tabelle ${t} zeigen"><svg viewBox="0 0 100 98" aria-hidden="true"><path d="M30 6 L40 2 Q50 11 60 2 L70 6 L97 22 L86 45 L76 40 V96 H24 V40 L14 45 L3 22Z"/><text x="50" y="74">${b}</text></svg>${t}</button>`).join(""));
 const drawTab=()=>{
   const c=SCHEMA[tab],k=KEYS[tab],rows=DATEN[tab];
   $("tabs").innerHTML=Object.keys(SCHEMA).map(t=>`<button type="button" role="tab" id="tab-${t}" data-t="${t}" aria-controls="panel" aria-selected="${t===tab}" tabindex="${t===tab?0:-1}">${t}</button>`).join("");

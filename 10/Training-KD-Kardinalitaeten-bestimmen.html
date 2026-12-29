@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klassendiagramm: Kardinalitäten bestimmen</title>
+<meta name="claude:search" content="Lern-App auf Deutsch für den Informatikunterricht: 20 Übungsaufgaben zu Kardinalitäten (Multiplizitäten) in Klassendiagrammen. Man liest einen kurzen Text, wählt 1:1, 1:N oder N:M für zwei Klassen und bekommt Rückmeldung mit Lösungstipps und Objektbild. Sonnengelbe Bühne mit blauer und magentafarbener Klassenkarte. Quiz, Trainer, UML, ER-Modell.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<style>
+/* Blau = linke Klasse, Magenta = rechte Klasse: in Karte, Text und Objektbild */
+:root{color-scheme:light dark;--stage:light-dark(#ffcf33,#2a2359);--shape:light-dark(#ffdd6b,#352d6e);--on:light-dark(#1b1633,#fff);--bg:light-dark(#fff,#151126);--ink:light-dark(#1b1633,#f2effc);--soft:light-dark(#5a5475,#b5aed0);--tint:light-dark(#f3f0fa,#231d3e);--line:light-dark(#d5cfe6,#463d6e);--ca:light-dark(#2438c9,#4357f0);--cb:light-dark(#c2185b,#d42a70);--ta:light-dark(#2438c9,#a5b3ff);--tb:light-dark(#c2185b,#ff94bd);--gold:#ffcf33;--gut:light-dark(#0c7a43,#0f7a45);--btn:light-dark(#1b1633,#ffcf33);--btnink:light-dark(#fff,#1b1633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.box b,.end,.opt,.big,nav button{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:700}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;cursor:pointer;color:inherit}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--ta);outline-offset:3px}
+svg{display:block;width:100%}svg line{stroke:currentColor;stroke-width:2.5}svg .a{fill:var(--ca)}svg .b{fill:var(--cb)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--stage);color:var(--on);padding-block:26px 48px;position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;background:var(--shape)}
+header::before{width:min(46vw,480px);aspect-ratio:1;border-radius:50%;left:-9vw;bottom:-34%}
+header::after{width:min(38vw,400px);aspect-ratio:1;border-radius:40px;right:-7vw;top:-22%;transform:rotate(18deg)}
+header .in{position:relative;z-index:1}
+.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(27px,3.6vw,40px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.top p{margin:0;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px;margin-block:20px 44px}
+nav button{padding:0;border:2px solid var(--on);border-radius:22px;background:none;color:var(--on);font-size:16px;transition:transform .15s}
+nav button:hover{transform:translateY(-2px)}
+nav .first{background:var(--gut);border-color:var(--gut);color:#fff}
+nav .late{background:#fff;border-color:var(--gut);color:#0c7a43}
+nav .shown{border-style:dashed;background:var(--shape)}
+nav [aria-current]{background:var(--on);border-color:var(--on);color:var(--stage)}
+nav [aria-current].first{background:var(--gut);color:#fff;box-shadow:0 0 0 3px var(--on)}
+nav [aria-current].late,nav [aria-current].shown{background:#fff;color:#0c7a43;box-shadow:0 0 0 3px var(--on)}
+nav [aria-current].shown{color:#1b1633}
+#dia{display:grid;grid-template-columns:minmax(170px,1fr) minmax(290px,1.35fr) minmax(170px,1fr);align-items:center}
+.box{color:#fff;text-align:center;display:grid;place-items:center;min-height:168px;background:var(--ca)}
+.box+.rel+.box{background:var(--cb)}
+.box b{padding:10px;font-size:clamp(21px,2.9vw,32px);line-height:1.1}
+.rel{position:relative;height:190px;display:grid;grid-template-columns:auto 1fr auto}
+.rel::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px;background:var(--on)}
+.end{align-self:start;margin:32px 10px 0;width:60px;height:56px;display:grid;place-items:center;font-size:46px;line-height:1;color:var(--on);position:relative}
+.end.falsch{color:light-dark(#a8001c,#ff9db0)}
+.end.falsch::after,.end.fertig::after{position:absolute;right:-6px;top:-4px;font:700 20px/1 system-ui,sans-serif}
+.end.falsch::after{content:"\2715"}
+.end.fertig::after{content:"\2713";color:light-dark(#075c31,#7fe0a8)}
+.name{align-self:start;justify-self:center;height:95px;display:flex;align-items:flex-end;gap:9px;padding-bottom:12px;font-weight:700;font-size:20px;white-space:nowrap}
+.name span{display:inline-block;font-size:26px;line-height:29px}
+.back{flex-direction:row-reverse}
+#swap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--on);border:0;border-radius:22px;color:var(--stage);padding:0 18px;font-size:15px;white-space:nowrap}
+#swap:disabled{visibility:hidden}
+@media(max-width:700px){
+header{padding-block:20px 28px}
+nav{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-block:14px 22px}nav button{font-size:14px;border-radius:12px}
+#dia{grid-template-columns:minmax(0,320px);justify-content:center}
+.box{min-height:76px}
+.rel{height:184px;grid-template:auto 1fr auto/1fr 1fr}
+.rel::before{left:calc(50% - 2px);right:auto;top:0;bottom:0;width:4px;height:auto}
+.end{grid-column:1;justify-self:end;margin:8px 14px;width:46px;height:46px;font-size:36px}
+#ea{grid-row:1}#eb{grid-row:3}
+.name{grid-column:2;grid-row:2;justify-self:start;align-self:center;height:auto;padding:0 0 0 14px;font-size:18px}
+.name span{transform:rotate(90deg)}
+#swap{left:auto;right:calc(50% + 14px);top:70px;bottom:auto;transform:none;padding:0 12px;font-size:14px}
+}
+</style>
+<header><div class="in">
+  <div class="top"><h1>Klassendiagramm: Kardinalitäten bestimmen</h1><p id="stand"></p></div>
+  <nav id="nav" aria-label="Aufgaben"></nav>
+  <div id="dia" role="group" aria-label="Klassendiagramm">
+    <div class="box"><b id="ka"></b></div>
+    <div class="rel">
+      <div class="end" id="ea"></div>
+      <div class="name" id="name"></div>
+      <div class="end" id="eb"></div>
+      <button id="swap" type="button">⇄ Seiten tauschen</button>
+    </div>
+    <div class="box"><b id="kb"></b></div>
+  </div>
+</div></header>
+
+<style>
+main{padding-block:34px 44px}
+#task{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 52px;align-items:start}
+h2{font-size:19px;line-height:1.2;margin:0 0 10px;color:var(--soft);font-weight:600}
+#text{font-size:clamp(21px,2.6vw,28px);line-height:1.4;margin:0;font-weight:500;text-wrap:pretty}
+#text b{font-weight:700}#text .a{color:var(--ta)}#text .b{color:var(--tb)}
+mark{background:var(--gold);color:#1b1633;padding:.05em .25em;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opt{font-size:26px;padding:16px 10px 12px;border:3px solid transparent;border-radius:16px;background:var(--tint);display:grid;gap:10px;justify-items:center;transition:transform .15s}
+.opt svg{max-width:92px;color:var(--soft)}
+.opt svg .a{fill:var(--ta)}.opt svg .b{fill:var(--tb)}
+.opt[aria-checked=true]{border-color:var(--ink);background:var(--gold);color:#1b1633}
+.opt[aria-checked=true] svg{color:#1b1633}.opt[aria-checked=true] .a{fill:#2438c9}.opt[aria-checked=true] .b{fill:#c2185b}
+.opt:not(:disabled):hover{transform:translateY(-3px)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#go{flex:1 1 160px;min-height:56px;border:0;border-radius:28px;background:var(--btn);color:var(--btnink);font-size:18px;font-weight:700}
+#go:disabled{background:var(--tint);color:var(--soft)}
+.plain{border:2px solid var(--line);border-radius:28px;background:none;padding:0 20px}
+.plain:hover{border-color:var(--ink)}
+#fb{grid-column:1/-1;padding:22px 26px;border-radius:18px;min-height:128px;background:var(--tint)}
+#fb.ok,#fb.zeig{display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:28px;align-content:center}
+#fb.ok{background:var(--gut);color:#fff}
+#fb.no{background:light-dark(#1b1633,#3b3263);color:#fff}
+#fb .big{font-size:26px;line-height:1.15;margin:0 0 6px;align-self:end}
+#fb.idle .big{font-size:21px}
+#fb p:not(.big){margin:0;max-width:66ch;align-self:start}
+#fb.no p strong:first-child{color:var(--gold)}
+figure{grid-column:2;grid-row:1/3;margin:0;background:#fff;color:#1b1633;border-radius:12px;padding:12px 14px 8px;align-self:center}
+figure .a{fill:#2438c9;color:#2438c9}figure .b{fill:#c2185b;color:#c2185b}
+figcaption{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:6px}
+@media(max-width:700px){main{padding-top:24px}#task{grid-template-columns:minmax(0,1fr)}#fb{padding:18px}
+#fb.ok,#fb.zeig{grid-template-columns:minmax(0,1fr)}figure{grid-column:1;grid-row:auto;margin-top:14px;justify-self:start;width:min(230px,100%)}}
+#end .big{font-size:clamp(38px,7vw,64px);line-height:1;margin:0 0 26px;font-weight:800}
+.bar{display:grid;grid-template-columns:56px minmax(0,1fr) 60px;gap:14px;align-items:center;margin-block:12px;font-weight:700;font-size:19px}
+.bar div{height:34px;background:var(--tint);border-radius:17px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--gut);border-radius:17px}
+</style>
+<main class="in">
+  <section id="task">
+    <div><h2 id="nr"></h2><p id="text"></p></div>
+    <div>
+      <h2 id="frage">Welche Kardinalität passt?</h2>
+      <div id="opts" role="radiogroup" aria-labelledby="frage"></div>
+      <div class="act"><button id="go" type="button">Prüfen</button><button id="sol" class="plain" type="button">Lösung zeigen</button></div>
+    </div>
+    <div id="fb" aria-live="polite"></div>
+  </section>
+  <section id="end" hidden></section>
+</main>
+<style>
+footer{background:var(--tint);padding-block:26px 40px}
+summary{font:700 22px/1.2 Gabarito,Figtree,sans-serif;cursor:pointer;padding-block:10px}
+.arten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block:14px 20px}
+.arten div{background:var(--bg);border-radius:16px;padding:20px}
+.arten svg{max-width:150px;color:var(--soft)}.arten svg .a{fill:var(--ta)}.arten svg .b{fill:var(--tb)}
+.arten strong{display:block;font:700 28px/1 Gabarito,Figtree,sans-serif;margin:16px 0 6px}
+.arten p{margin:0;font-size:16px;line-height:1.45}
+footer li{margin-bottom:6px;max-width:70ch}footer ul{padding-left:22px}
+#reset{margin-top:14px}
+@media(max-width:700px){.arten{grid-template-columns:minmax(0,1fr)}.arten div{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:18px;align-items:center;padding:16px}.arten strong{margin:0 0 4px;font-size:24px}.arten span{grid-row:1/3}}
+</style>
+<footer><div class="in">
+  <details open>
+    <summary>So bestimmst du Kardinalitäten</summary>
+    <div class="arten">
+      <div><span data-bild="11"></span><strong>1:1</strong><p>Jedes Objekt gehört zu genau einem Objekt der anderen Klasse.</p></div>
+      <div><span data-bild="1N"></span><strong>1:N</strong><p>Ein Objekt gehört zu beliebig vielen, umgekehrt aber nur zu genau einem.</p></div>
+      <div><span data-bild="NM"></span><strong>N:M</strong><p>Auf beiden Seiten gehören beliebig viele Objekte dazu.</p></div>
+    </div>
+    <ul>
+      <li>Gehe immer von <strong>einem</strong> Objekt der einen Klasse aus und frage: Mit wie vielen Objekten der anderen Klasse steht es in Beziehung?</li>
+      <li>Die Antwort schreibst du an das <strong>gegenüberliegende</strong> Ende der Linie, also zu der Klasse, die du gezählt hast.</li>
+      <li>Bei 1:N kommt es auf die Seite an. Mit „Seiten tauschen“ legst du fest, wo die 1 und wo das N steht.</li>
+      <li>Das Zeichen &gt; oder &lt; neben dem Beziehungsnamen zeigt nur die Leserichtung. Es sagt nichts über die Anzahl.</li>
+    </ul>
+  </details>
+  <button id="reset" class="plain" type="button">Alles zurücksetzen</button>
+</div></footer>
+<script>
+{
+// Aufgaben: [Klasse links, Klasse rechts, Beziehungsname, Leserichtung (1 = nach rechts, -1 = nach links), Lösung, Satzteil 1, Satzteil 2]
+// Lösung: "11" | "1N" (N rechts) | "N1" (N links) | "NM". Das Zahlwort steht zwischen *Sternchen*.
+const T=[
+["Schulklasse","Schüler","enthält",1,"1N","Eine Schulklasse enthält *beliebig viele* Schüler","ein Schüler besucht *genau eine* Schulklasse"],
+["Land","Hauptstadt","hat",1,"11","Ein Land hat *genau eine* Hauptstadt","eine Hauptstadt gehört zu *genau einem* Land"],
+["Schauspieler","Film","spielt in",1,"NM","Ein Schauspieler spielt in *beliebig vielen* Filmen mit","in einem Film spielen *beliebig viele* Schauspieler mit"],
+["Spieler","Mannschaft","gehört zu",1,"N1","Ein Spieler gehört zu *genau einer* Mannschaft","eine Mannschaft hat *beliebig viele* Spieler"],
+["Ordner","Datei","enthält",1,"1N","Ein Ordner enthält *beliebig viele* Dateien","eine Datei liegt in *genau einem* Ordner"],
+["Rezept","Zutat","benötigt",1,"NM","Ein Rezept benötigt *beliebig viele* Zutaten","eine Zutat kommt in *beliebig vielen* Rezepten vor"],
+["Schule","Schulleiter","leitet",-1,"11","Eine Schule wird von *genau einem* Schulleiter geleitet","ein Schulleiter leitet *genau eine* Schule"],
+["Ei","Huhn","legt",-1,"N1","Ein Ei wird von *genau einem* Huhn gelegt","ein Huhn legt *beliebig viele* Eier"],
+["Playlist","Lied","enthält",1,"NM","Eine Playlist enthält *beliebig viele* Lieder","ein Lied ist in *beliebig vielen* Playlists enthalten"],
+["Haus","Raum","hat",1,"1N","Ein Haus hat *beliebig viele* Räume","ein Raum befindet sich in *genau einem* Haus"],
+["Mensch","Herz","hat",1,"11","Ein Mensch hat *genau ein* Herz","ein Herz gehört zu *genau einem* Menschen"],
+["Kommentar","Beitrag","gehört zu",1,"N1","Ein Kommentar gehört zu *genau einem* Beitrag","ein Beitrag hat *beliebig viele* Kommentare"],
+["Sprache","Person","spricht",-1,"NM","Eine Sprache wird von *beliebig vielen* Personen gesprochen","eine Person spricht *beliebig viele* Sprachen"],
+["Verlag","Zeitschrift","veröffentlicht",1,"1N","Ein Verlag veröffentlicht *beliebig viele* Zeitschriften","eine Zeitschrift erscheint in *genau einem* Verlag"],
+["Bestellung","Kunde","erteilt",-1,"N1","Eine Bestellung wird von *genau einem* Kunden erteilt","ein Kunde erteilt *beliebig viele* Bestellungen"],
+["Person","Personalausweis","besitzt",1,"11","Eine Person besitzt *genau einen* Personalausweis","ein Personalausweis gehört *genau einer* Person"],
+["Autor","Buch","schreibt",1,"NM","Ein Autor schreibt *beliebig viele* Bücher","ein Buch wird von *beliebig vielen* Autoren geschrieben"],
+["Mitarbeiter","Abteilung","arbeitet in",1,"N1","Ein Mitarbeiter arbeitet in *genau einer* Abteilung","in einer Abteilung arbeiten *beliebig viele* Mitarbeiter"],
+["Schüler","Spind","nutzt",1,"11","Ein Schüler nutzt *genau einen* Spind","ein Spind wird von *genau einem* Schüler genutzt"],
+["Arzt","Patient","behandelt",1,"NM","Ein Arzt behandelt *beliebig viele* Patienten","ein Patient wird von *beliebig vielen* Ärzten behandelt"]
+];
+const ENDS={"11":["1","1"],"1N":["1","N"],"N1":["N","1"],"NM":["N","M"]};
+const typ=k=>k==="N1"?"1N":k, LABEL={"11":"1:1","1N":"1:N","NM":"N:M"};
+const $=i=>document.getElementById(i), KEY="kardinalitaeten-v1";
+const neu=()=>({i:0,end:false,t:T.map(()=>({sel:null,tries:0,done:"",fb:null}))});
+let S=neu();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.t&&d.t.length===T.length)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Unregelmäßige Formen, damit Klassennamen im Text eingefärbt werden
+const FORM={Ei:["Ei","Eier"],Raum:["Raum","Räume"],Buch:["Buch","Bücher"],Arzt:["Arzt","Ärzten"]};
+const formen=k=>FORM[k]||["","e","n","en","er","s"].map(x=>k+x);
+const farbig=(s,A,B)=>s.replace(/[A-Za-zÄÖÜäöüß]+/g,w=>formen(A).includes(w)?`<b class="a">${w}</b>`:formen(B).includes(w)?`<b class="b">${w}</b>`:w);
+// Objektbild: einzelne Objekte beider Klassen und ihre Verbindungen
+const NETZ={"11":[3,3,["00","11","22"]],"1N":[2,4,["00","01","12","13"]],"N1":[4,2,["00","10","21","31"]],"NM":[3,3,["00","01","11","12","20","22"]]};
+const bild=k=>{const [l,m,v]=NETZ[k],y=(i,n)=>(i+.5)*72/n;
+  return `<svg viewBox="0 0 120 72" aria-hidden="true">${v.map(p=>`<line x1="12" y1="${y(+p[0],l)}" x2="108" y2="${y(+p[1],m)}"/>`).join("")}${Array.from({length:l},(_,i)=>`<circle class="a" cx="12" cy="${y(i,l)}" r="8"/>`).join("")}${Array.from({length:m},(_,i)=>`<rect class="b" x="100" y="${y(i,m)-7}" width="15" height="14" rx="3"/>`).join("")}</svg>`};
+const ruhig=matchMedia("(prefers-reduced-motion:reduce)");
+const beweg=(el,f,d)=>{if(!ruhig.matches&&el.animate)el.animate(f,{duration:d,easing:"ease-out"})};
+const plain=s=>s.replace(/\*/g,""), rich=(s,m)=>s.replace(/\*(.+?)\*/g,m?"<mark>$1</mark>":"$1");
+const anfang=s=>s.split("*")[0].trim(), wort=s=>s.split("*")[1];
+const gross=s=>s[0].toUpperCase()+s.slice(1);
+const zeichen=s=>wort(s).startsWith("genau")?"1":"N";
+
+function tipp(t,sel,tries){
+  const [A,B,,,sol,s1,s2]=t, u=ENDS[sel], r=ENDS[sol], eins=x=>x==="1";
+  const fa=eins(u[0])!==eins(r[0]), fb=eins(u[1])!==eins(r[1]);
+  if(typ(sel)===typ(sol)) return ["Fast! Die Seiten sind vertauscht.",
+    `1:N stimmt, aber die 1 und das N stehen am falschen Ende. ${tries>1?`„${plain(gross(s1))}“: Diese Anzahl gehört ans Ende bei <strong>${B}</strong>.`:"Die Anzahl gehört immer zu der Klasse, die gezählt wird, also ans gegenüberliegende Ende."} Nutze „Seiten tauschen“.`];
+  if(fa&&fb) return ["Noch nicht richtig.",
+    tries>1?`Im Text steht zweimal „${wort(s1).split(" ")[0]} …“ (oben markiert). „Genau ein“ bedeutet 1, „beliebig viele“ bedeutet N oder M.`
+    :"Beide Enden passen noch nicht. Achte in beiden Satzteilen auf die Zahlwörter: Steht dort „genau ein“ oder „beliebig viele“?"];
+  const s=fb?s1:s2, K=fb?B:A, ok=fb?A:B;
+  return ["Noch nicht richtig.",
+    `Das Ende bei <strong>${ok}</strong> stimmt schon. ${tries>1
+      ?`Im ${fb?"ersten":"zweiten"} Satzteil steht „${wort(s)}“. Das bedeutet ${zeichen(s)==="1"?"eine 1":"„viele“, also N (oder M) statt 1"} am Ende bei <strong>${K}</strong>.`
+      :`Lies den ${fb?"ersten":"zweiten"} Satzteil noch einmal: „${gross(anfang(s))} …“ Wie viele? Diese Anzahl gehört ans Ende bei <strong>${K}</strong>.`}`];
+}
+function erkl(t){const [A,B,,,sol,s1,s2]=t,e=ENDS[sol];
+  return `${plain(s1)}: <strong>${e[1]}</strong> bei ${B}. ${gross(plain(s2))}: <strong>${e[0]}</strong> bei ${A}.`}
+
+function draw(){
+  const t=T[S.i], z=S.t[S.i], [A,B,name,dir,sol,s1,s2]=t;
+  const fertig=S.t.filter(x=>x.done).length;
+  $("stand").textContent=`${fertig} von ${T.length} gelöst, ${S.t.filter(x=>x.done==="first").length} auf Anhieb`;
+  const W={first:"auf Anhieb richtig",late:"richtig nach Tipp",shown:"Lösung angezeigt","":"offen"};
+  [...$("nav").children].forEach((b,i)=>{const d=S.t[i].done;b.className=d;b.setAttribute("aria-label",`Aufgabe ${i+1}, ${W[d]}`);b.title=W[d];
+    if(i===S.i&&!S.end)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
+  $("dia").hidden=$("task").hidden=S.end; $("end").hidden=!S.end;
+  if(S.end){ende();save();return}
+  $("ka").textContent=A;$("kb").textContent=B;
+  $("name").className="name"+(dir<0?" back":"");
+  $("name").innerHTML=`${name}<span role="img" aria-label="Leserichtung: von ${dir>0?A:B} nach ${dir>0?B:A}">${dir>0?"&gt;":"&lt;"}</span>`;
+  const e=z.sel?ENDS[z.sel]:["?","?"], falsch=z.fb==="no";
+  [["ea",A,0],["eb",B,1]].forEach(([id,K,n])=>{const el=$(id);if(el.textContent!==e[n]&&z.sel)beweg(el,[{transform:"scale(.5)"},{transform:"scale(1.15)"},{transform:"scale(1)"}],260);el.textContent=e[n];
+    el.className="end"+(z.sel?"":" leer")+(falsch&&(e[n]==="1")!==(ENDS[sol][n]==="1")?" falsch":"")+(z.done?" fertig":"");
+    el.setAttribute("role","img");el.setAttribute("aria-label",`Kardinalität bei ${K}: ${z.sel?e[n]:"noch offen"}`)});
+  $("swap").disabled=!!z.done||typ(z.sel)!=="1N";
+  $("nr").textContent=`Aufgabe ${S.i+1} von ${T.length}`;
+  const m=z.tries>1&&!z.done;
+  $("text").innerHTML=`${rich(farbig(s1,A,B),m)} und ${rich(farbig(s2,A,B),m)}.`;
+  document.querySelectorAll(".opt").forEach((o,n)=>{const an=o.dataset.k===typ(z.sel);o.setAttribute("aria-checked",an);o.disabled=!!z.done;
+    o.tabIndex=an||(!z.sel&&n===0)?0:-1});
+  $("go").textContent=z.done?(fertig===T.length?"Zur Auswertung":"Nächste Aufgabe"):"Prüfen";
+  $("go").disabled=!z.done&&(!z.sel||falsch);
+  $("sol").hidden=!!z.done||z.tries<2;
+  const f=$("fb");
+  if(z.done){f.className=z.done==="shown"?"zeig":"ok";f.innerHTML=`<p class="big">${z.done==="shown"?"Das ist die Lösung":"Richtig!"}</p><p>${erkl(t)}</p><figure><div>${bild(sol)}</div><figcaption><b class="a">${A}</b><b class="b">${B}</b></figcaption></figure>`}
+  else if(z.tip){f.className="no";f.innerHTML=`<p class="big">${z.tip[0]}</p><p><strong>Tipp:</strong> ${z.tip[1]}</p>`}
+  else{f.className="idle";f.innerHTML=`<p class="big">${typ(z.sel)==="1N"?"Steht die 1 auf der richtigen Seite?":"Lies den Text und wähle eine Kardinalität."}</p><p>${typ(z.sel)==="1N"?"Falls nicht, tausche im Diagramm die Seiten. Dann prüfe deine Antwort.":"Deine Auswahl erscheint oben im Klassendiagramm an beiden Enden der Linie."}</p>`}
+  save();
+}
+function ende(){
+  const n=S.t.filter(x=>x.done==="first").length, rest=S.t.filter(x=>x.done!=="first").length;
+  $("end").innerHTML=`<p class="big">${n} von ${T.length} auf Anhieb richtig</p>`+
+   ["11","1N","NM"].map(k=>{const a=S.t.filter((x,i)=>typ(T[i][4])===k),r=a.filter(x=>x.done==="first").length;
+    return `<div class="bar"><span>${LABEL[k]}</span><div><i style="width:${r/a.length*100}%"></i></div><span>${r} / ${a.length}</span></div>`}).join("")+
+   (rest?`<div class="act"><button class="plain" id="again" type="button">${rest===1?"Eine Aufgabe":rest+" Aufgaben"} mit Fehlern wiederholen</button></div>`:"<p>Stark, alles ohne Fehler!</p>");
+  if(rest)$("again").onclick=()=>{S.t=S.t.map(x=>x.done==="first"?x:neu().t[0]);S.end=false;S.i=S.t.findIndex(x=>!x.done);draw()};
+}
+const waehle=k=>{const z=S.t[S.i];if(z.done)return;z.sel=k;z.fb=null;draw()};
+
+$("nav").innerHTML=T.map((_,i)=>`<button type="button">${i+1}</button>`).join("");
+[...$("nav").children].forEach((b,i)=>b.onclick=()=>{S.i=i;S.end=false;draw()});
+$("opts").innerHTML=Object.keys(LABEL).sort((a,b)=>["11","1N","NM"].indexOf(a)-["11","1N","NM"].indexOf(b)).map(k=>`<button type="button" class="opt" role="radio" data-k="${k}">${bild(k)}<span>${LABEL[k]}</span></button>`).join("");
+const O=[...document.querySelectorAll(".opt")];
+O.forEach((o,i)=>{o.onclick=()=>{if(typ(S.t[S.i].sel)!==o.dataset.k)waehle(o.dataset.k)};
+  o.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();const x=O[(i+d+3)%3];x.click();x.focus()}}});
+$("swap").onclick=()=>waehle(S.t[S.i].sel==="1N"?"N1":"1N");
+$("go").onclick=()=>{
+  const z=S.t[S.i],t=T[S.i];
+  if(z.done){
+    if(S.t.every(x=>x.done))S.end=true;
+    else{let i=S.i;do i=(i+1)%T.length;while(S.t[i].done);S.i=i}
+    draw();scrollTo(0,0);return}
+  if(!z.sel)return;
+  if(z.sel===t[4]){z.done=z.tries?"late":"first";z.fb=null}
+  else{z.tries++;z.fb="no";z.tip=tipp(t,z.sel,z.tries)}
+  draw();if(z.fb)["ea","eb"].forEach(i=>$(i).classList.contains("falsch")&&beweg($(i),[0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),360));$("fb").scrollIntoView({block:"nearest"});
+};
+$("sol").onclick=()=>{const z=S.t[S.i];z.sel=T[S.i][4];z.done="shown";z.fb=null;draw();$("go").focus()};
+let sicher=0;
+document.querySelectorAll("[data-bild]").forEach(e=>e.innerHTML=bild(e.dataset.bild));
+$("reset").onclick=()=>{const b=$("reset");
+  if(!sicher){b.textContent="Wirklich alles löschen? Nochmal klicken";sicher=setTimeout(()=>{sicher=0;b.textContent="Alles zurücksetzen"},4000);return}
+  clearTimeout(sicher);sicher=0;b.textContent="Alles zurücksetzen";S=neu();draw();scrollTo(0,0)};
+draw();
+}
+</script>
+</body>
+</html>

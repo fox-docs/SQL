@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Übung Klassendiagramm zu Tabellenschema bewerten</title>
+<meta name="description" content="Interaktive Informatik-Übung auf Deutsch: 15 Aufgaben zu Beziehungen zwischen Klassen (1:1, 1:N, N:M). Lernende vergleichen ein Klassendiagramm mit einem Tabellenschema und entscheiden, ob es richtig oder falsch umgesetzt ist. Mit Tipps, Begründungen und Auswertung. Gestaltet als Klassenzimmer mit Kreidetafel, kariertem Papier und Klebezetteln. Auch: Datenbank-Quiz, relationales Modell, Fremdschlüssel üben.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Patrick+Hand&display=swap">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#8ed1ec,#12303f);--desk:light-dark(#e8b672,#3d2817);--edge:light-dark(#b97f3c,#24160b);--ink:light-dark(#14242e,#f4efe4);--paper:light-dark(#fffefa,#22252a);--grid:light-dark(#d5e7f2,#30363e);--mute:light-dark(#4c5b65,#b4bcc2);--pk:light-dark(#1b3fd6,#9db2ff);--fk:light-dark(#c4115e,#ff8ab8);--ok:#157a45;--okd:#0c5630;--no:#c23a22;--nod:#8c2413;--chalk:#f7f5ea;--yel:#ffe16b;--hand:"Patrick Hand","Comic Sans MS",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--wall);color:var(--ink);font:16px/1.55 Lexend,Verdana,sans-serif;overflow-x:clip}
+.band{padding-inline:max(16px,calc((100vw - 1040px)/2))}
+h1{font-size:clamp(25px,3.7vw,36px);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:18px;line-height:1.3;margin:0}
+p{margin:0;max-width:68ch}
+button{font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;min-height:48px;padding:10px 22px;border:0;border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--edge);cursor:pointer}
+button:hover:enabled{filter:brightness(1.07)}
+button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:22px 20px}
+#nav{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:8px;margin-top:16px}
+#nav button{position:relative;min-height:44px;padding:0;box-shadow:0 3px 0 light-dark(#4f9fc0,#071a24)}
+#nav .first{background:var(--ok);color:#fff}
+#nav .late{background:#ffc53d;color:#2b1d00}
+#nav [aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+#nav small{font-size:13px;margin-left:3px}
+@media(max-width:700px){#nav{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#nav small{display:block;margin:0;line-height:1}}
+</style>
+<header class="band">
+<h1>Übung Klassendiagramm zu Tabellenschema bewerten</h1>
+<nav id="nav" aria-label="Aufgaben"></nav>
+</header>
+
+<style>
+.board{position:relative;color:var(--chalk);font-family:var(--hand);border:13px solid #b4743a;border-color:#cf9152 #a5672f #8f5524 #bd7d42;border-radius:7px;padding:16px clamp(10px,3vw,34px) 44px;box-shadow:0 9px 0 rgba(0,30,45,.2);
+background:radial-gradient(60% 80% at 22% 30%,rgba(255,255,255,.075),transparent 70%),radial-gradient(50% 60% at 78% 72%,rgba(255,255,255,.06),transparent 70%),#22503f}
+.board h2{font-weight:400;font-size:24px}
+.board::before,.board::after{content:"";position:absolute;bottom:0}
+.board::before{right:28px;width:74px;height:21px;border-radius:5px 5px 2px 2px;background:linear-gradient(#f0c64b 62%,#5c6f78 62%)}
+.board::after{right:122px;width:104px;height:9px;border-radius:3px;background:linear-gradient(90deg,#fdfcf5 46px,transparent 46px 54px,#ffe16b 54px 84px,transparent 84px 90px,#ff9db8 90px)}
+.uml{display:grid;grid-template-columns:auto minmax(76px,1fr) auto;align-items:center;max-width:800px;margin:20px auto 16px}
+.uml>b{font-weight:400;border:3px solid var(--chalk);border-radius:9px 3px 11px 4px/4px 10px 3px 9px;padding:clamp(20px,4vw,34px) clamp(5px,3vw,34px);font-size:clamp(16px,3.7vw,32px);line-height:1.1;text-align:center}
+.rel{display:grid;grid-template-rows:1fr 1fr;align-self:stretch;position:relative}
+.rel::before{content:"";position:absolute;inset:calc(50% - 1.5px) 0 auto;height:3px;background:var(--chalk);transform-origin:left;animation:draw .5s ease-out}
+@keyframes draw{from{transform:scaleX(0)}}
+.rel div{display:flex;justify-content:center;align-items:end;text-align:center;padding:0 4px 7px;font-size:clamp(17px,3.2vw,27px);line-height:1.05}
+.rel p{display:flex;justify-content:space-between;padding:4px 10px;color:var(--yel);font-size:clamp(23px,3.6vw,32px);line-height:1.1;max-width:none}
+#dia{padding-bottom:34px}
+</style>
+<main id="task" style="flex:1;display:flex;flex-direction:column">
+<section class="band" id="dia" aria-labelledby="hd">
+<div class="board"><h2 id="hd">Klassendiagramm</h2><div class="uml" id="uml"></div></div>
+</section>
+
+<style>
+#desk{flex:1;background:var(--desk);border-top:9px solid var(--edge);padding-block:24px 44px}
+.paper{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 -1px/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) -1px 0/22px 22px,var(--paper);border-radius:3px;box-shadow:0 5px 0 rgba(60,30,0,.22)}
+#sheet{position:relative;padding:18px 24px 18px 66px}
+#sheet::before{content:"";position:absolute;inset:0 auto 0 44px;width:2px;background:light-dark(#f08a8a,#8d4a4f)}
+.schema{margin:4px 0 0;padding:0;list-style:none}
+.schema li{padding:5px 0 5px 1.6em;text-indent:-1.6em;line-height:2.1;font-size:clamp(15px,2vw,18px)}
+.at{white-space:nowrap}
+.k{display:inline-block;text-indent:0;line-height:1.3;border:0 solid}
+.pk{border-bottom:2.5px solid var(--pk)}
+.fk{border-top:2.5px dashed var(--fk)}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:8px;color:var(--mute);font-size:14px}
+@media(max-width:600px){#sheet{padding:14px 12px 14px 26px}#sheet::before{left:13px}}
+</style>
+<div class="band" id="desk">
+<section class="paper" id="sheet" aria-labelledby="hs">
+<h2 id="hs">Tabellenschema</h2>
+<ul class="schema" id="schema"></ul>
+<p class="key"><span><span class="k pk">Primärschlüssel</span></span><span><span class="k fk">Fremdschlüssel</span></span><span><span class="k pk fk">beides zugleich</span></span></p>
+</section>
+
+<style>
+#dec{margin-top:26px}
+#dec h2{font-size:clamp(18px,2.4vw,21px)}
+#ans{margin-top:14px}
+#ans button{flex:1 1 240px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:62px;font-size:19px;color:#fff}
+#ans svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#yes{background:var(--ok);box-shadow:0 5px 0 var(--okd)}#nope{background:var(--no);box-shadow:0 5px 0 var(--nod)}
+#ans button:disabled{transform:translateY(4px);box-shadow:none}
+#ans button:disabled:not(.hit){background:light-dark(#d3a05c,#553a24);color:light-dark(#4a2f10,#cbb59d)}
+#fb{margin-top:22px;outline:0}
+#fb h3{margin:0 0 6px;font-size:19px;line-height:1.3}
+.good{padding:20px 24px;animation:pop .3s ease-out}
+.good h3{color:light-dark(#0c6236,#7fe0a8)}
+.good .schema{margin:0}
+.fix{margin-top:14px;padding-top:12px;border-top:2px solid var(--ok)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:14px 0 0;padding:0}
+.notes li{background:#ffe76e;color:#2a2200;padding:16px 16px 20px;border-radius:2px 2px 22px 2px;box-shadow:0 5px 0 rgba(60,30,0,.22);font:20px/1.25 var(--hand)}
+.notes li:nth-child(1){transform:rotate(-1deg)}
+.notes li:nth-child(2){transform:rotate(.8deg);background:#ffb9cf}
+.notes li:nth-child(3){transform:rotate(-.5deg);background:#b9ecc4}
+.notes li:last-child{animation:pop .3s ease-out}
+.notes b{display:block;font:700 15px/1.3 Lexend,sans-serif;margin-bottom:6px}
+#fb .btns{margin-top:20px}
+#next{background:#1b3fd6;color:#fff;box-shadow:0 4px 0 #102786;min-width:220px;min-height:54px}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@media(max-width:700px){.notes{grid-template-columns:minmax(0,1fr)}.good{padding:16px}}
+</style>
+<section id="dec" aria-labelledby="he">
+<h2 id="he">Ist die Beziehung im Tabellenschema korrekt umgesetzt?</h2>
+<div class="btns" id="ans"><button id="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 6L20 5"/></svg>Richtig umgesetzt</button><button id="nope"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Falsch umgesetzt</button></div>
+<div id="fb" tabindex="-1" aria-live="polite"></div>
+</section>
+</div>
+</main>
+
+<style>
+#end{flex:1;padding-bottom:44px}
+#end .board{padding-bottom:60px}
+#hz{outline:0}
+#score{font-size:clamp(60px,11vw,104px);line-height:1;margin:2px 0 18px;color:var(--yel)}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) 4.6em;gap:14px;align-items:center;margin:12px 0;font-size:24px;line-height:1.2}
+.bar{height:28px;border:3px solid var(--chalk);border-radius:6px 3px 7px 3px}.bar i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--chalk) 0 5px,rgba(247,245,234,.55) 5px 8px)}
+#adv{margin-top:20px;font-size:21px;line-height:1.35}
+#end .btns{margin-top:30px}
+</style>
+<section class="band" id="end" hidden aria-labelledby="hz">
+<div class="board"><h2 id="hz" tabindex="-1">Auf Anhieb richtig entschieden</h2>
+<p id="score"></p>
+<div id="rows"></div>
+<p id="adv"></p></div>
+<div class="btns"><button id="redo">Fehler wiederholen</button><button id="again">Alle Aufgaben neu gemischt</button></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const TY={Z:'Zeichenkette',I:'Zahl',D:'Dezimalzahl',T:'Datum',W:'Wahrheitswert'};
+/* Tabelle: "Name|Attribut:Typ:Kennzeichen|…"   Typ: Z I D T W   Kennzeichen: P = Primärschlüssel, F = Fremdschlüssel
+   Aufgabe: l/r = Klassen, c = Kardinalitäten links/rechts, n = Beziehungsname mit Leserichtung, ok = richtig umgesetzt?,
+   s = gezeigtes Schema, fix = korrigierte Tabellen, t = Tipps, why = Begründung */
+const RULE={
+'1:1':'Regel für 1:1: Genau eine der beiden Tabellen erhält den Primärschlüssel der anderen als Fremdschlüssel. Welche der beiden das ist, darfst du frei wählen.',
+'1:N':'Regel für 1:N: Der Primärschlüssel der 1-Seite wird als Fremdschlüssel in die Tabelle der N-Seite eingefügt.',
+'N:M':'Regel für N:M: Es braucht eine zusätzliche Tabelle, die den Namen der Beziehung trägt. Sie enthält die Primärschlüssel beider Klassen als Fremdschlüssel; zusammen bilden diese den Primärschlüssel.'};
+const Q=[
+{k:'1:N',l:'Verlag',r:'Buch',c:['1','N'],n:'veröffentlicht >',ok:1,
+ s:['Verlag|VerlagNr:I:P|Name:Z|Ort:Z','Buch|ISBN:Z:P|Titel:Z|Seitenzahl:I|VerlagNr:I:F'],
+ t:['Ein Verlag veröffentlicht viele Bücher, jedes Buch erscheint in genau einem Verlag. Welche Klasse steht auf der N-Seite?','Suche den Fremdschlüssel VerlagNr: In welcher Tabelle steht er, und passt sein Datentyp zum Primärschlüssel von Verlag?'],
+ why:'Buch steht auf der N-Seite. Deshalb gehört der Primärschlüssel VerlagNr als Fremdschlüssel in die Tabelle Buch. So verweist jedes Buch auf genau einen Verlag, und derselbe Verlag kann bei vielen Büchern stehen. Auch der Datentyp (Zahl) stimmt überein.'},
+{k:'1:N',l:'Kunde',r:'Auftrag',c:['1','N'],n:'erteilt >',ok:0,
+ s:['Kunde|KundenNr:I:P|Name:Z|Ort:Z|AuftragsNr:I:F','Auftrag|AuftragsNr:I:P|Auftragsdatum:T|Gesamtpreis:D'],
+ fix:['Kunde|KundenNr:I:P|Name:Z|Ort:Z','Auftrag|AuftragsNr:I:P|Auftragsdatum:T|Gesamtpreis:D|KundenNr:I:F'],
+ t:['Ein Kunde erteilt viele Aufträge, jeder Auftrag stammt von genau einem Kunden. Welche Klasse ist die N-Seite?','Stell dir vor, ein Kunde erteilt drei Aufträge. Wie viele Auftragsnummern passen in seine Zeile in der Tabelle Kunde?'],
+ why:'Der Fremdschlüssel steht auf der falschen Seite. Mit AuftragsNr in der Tabelle Kunde könnte jeder Kunde nur einen einzigen Auftrag erteilen. Richtig ist: KundenNr kommt als Fremdschlüssel in die Tabelle Auftrag, denn Auftrag ist die N-Seite.'},
+{k:'N:M',l:'Schüler',r:'Kurs',c:['N','M'],n:'belegt >',ok:1,
+ s:['Schüler|SchülerNr:I:P|Name:Z|Geburtsdatum:T','Kurs|KursNr:I:P|Fach:Z|Wochenstunden:I','belegt|SchülerNr:I:PF|KursNr:I:PF'],
+ t:['Ein Schüler belegt viele Kurse, und ein Kurs wird von vielen Schülern belegt. Reicht dafür ein Fremdschlüssel in einer der beiden Tabellen?','Sieh dir die Tabelle „belegt“ an: Sind beide Primärschlüssel enthalten, und wie sind sie gekennzeichnet?'],
+ why:'Die N:M-Beziehung wird durch die zusätzliche Tabelle „belegt“ umgesetzt. Sie enthält SchülerNr und KursNr als Fremdschlüssel. Beide zusammen bilden den Primärschlüssel, deshalb kann jeder Schüler mit beliebig vielen Kursen kombiniert werden und umgekehrt.'},
+{k:'1:1',l:'Staat',r:'Hauptstadt',c:['1','1'],n:'hat >',ok:1,
+ s:['Staat|Kürzel:Z:P|Name:Z|Einwohnerzahl:I','Hauptstadt|StadtNr:I:P|Name:Z|Fläche:D|Kürzel:Z:F'],
+ t:['Ein Staat hat genau eine Hauptstadt, und diese gehört zu genau einem Staat. In welche Tabelle darf der Fremdschlüssel?','Kürzel ist Primärschlüssel von Staat. Findest du es in der anderen Tabelle mit demselben Datentyp wieder?'],
+ why:'Bei einer 1:1-Beziehung genügt ein Fremdschlüssel in einer der beiden Tabellen. Hier verweist Kürzel in Hauptstadt auf den Primärschlüssel von Staat. StadtNr als Fremdschlüssel in Staat wäre genauso richtig. Wichtig für 1:1: Jedes Kürzel darf in der Tabelle Hauptstadt nur einmal vorkommen.'},
+{k:'N:M',l:'Autor',r:'Roman',c:['N','M'],n:'schreibt >',ok:0,
+ s:['Autor|AutorNr:I:P|Vorname:Z|Nachname:Z','Roman|RomanNr:I:P|Titel:Z|Erscheinungsdatum:T|AutorNr:I:F'],
+ fix:['Autor|AutorNr:I:P|Vorname:Z|Nachname:Z','Roman|RomanNr:I:P|Titel:Z|Erscheinungsdatum:T','schreibt|AutorNr:I:PF|RomanNr:I:PF'],
+ t:['Ein Autor schreibt viele Romane, und ein Roman kann von mehreren Autoren geschrieben werden. Wie viele Tabellen erwartest du?','Ein Roman hat zwei Autoren. Wie viele Autorennummern passen in seine Zeile in der Tabelle Roman?'],
+ why:'Hier wurde nur eine 1:N-Beziehung umgesetzt: Mit AutorNr in der Tabelle Roman kann jeder Roman nur einen Autor haben. Für N:M fehlt die zusätzliche Tabelle „schreibt“, die AutorNr und RomanNr als Fremdschlüssel enthält.'},
+{k:'1:N',l:'Haustier',r:'Person',c:['N','1'],n:'< besitzt',ok:1,
+ s:['Haustier|TierNr:I:P|Rufname:Z|Geimpft:W|PersonNr:I:F','Person|PersonNr:I:P|Name:Z|Wohnort:Z'],
+ t:['Achte auf die Leserichtung „<“: Eine Person besitzt viele Haustiere. Auf welcher Seite des Diagramms steht das N?','Die N-Seite steht diesmal links. Enthält genau diese Tabelle den Primärschlüssel von Person?'],
+ why:'Gelesen wird von rechts nach links: Eine Person besitzt viele Haustiere. Haustier ist also die N-Seite und erhält den Fremdschlüssel PersonNr. Jedes Haustier verweist damit auf genau eine Person.'},
+{k:'1:1',l:'Person',r:'Reisepass',c:['1','1'],n:'besitzt >',ok:0,
+ s:['Person|PersonNr:I:P|Name:Z|Geburtsdatum:T','Reisepass|PassNr:Z:P|Ausstellungsdatum:T|Gültig:W'],
+ fix:['Person|PersonNr:I:P|Name:Z|Geburtsdatum:T','Reisepass|PassNr:Z:P|Ausstellungsdatum:T|Gültig:W|PersonNr:I:F'],
+ t:['Zu jeder Person gehört genau ein Reisepass und umgekehrt. Woran erkennt man das in den Tabellen?','Versuche, zu einem Reisepass die passende Person zu finden. Welches Attribut hilft dir dabei?'],
+ why:'Es fehlt ein Fremdschlüssel. Beide Tabellen stehen unverbunden nebeneinander, deshalb lässt sich nicht feststellen, welcher Reisepass zu welcher Person gehört. Richtig wäre zum Beispiel PersonNr als Fremdschlüssel in Reisepass oder PassNr als Fremdschlüssel in Person.'},
+{k:'N:M',l:'Schauspieler',r:'Film',c:['N','M'],n:'spielt in >',ok:0,
+ s:['Schauspieler|SchauspielerNr:I:P|Name:Z|Geburtsdatum:T','Film|FilmNr:I:P|Titel:Z|Dauer:I','spielt in|FilmNr:I:PF|SchauspielerNr:I:F'],
+ fix:['Schauspieler|SchauspielerNr:I:P|Name:Z|Geburtsdatum:T','Film|FilmNr:I:P|Titel:Z|Dauer:I','spielt in|FilmNr:I:PF|SchauspielerNr:I:PF'],
+ t:['Ein Schauspieler spielt in vielen Filmen, in einem Film spielen viele Schauspieler. Die zusätzliche Tabelle gibt es, aber stimmt sie im Detail?','Ein Primärschlüsselwert darf nur einmal vorkommen. Was ist in der Tabelle „spielt in“ unterstrichen, und wie oft kann dann ein bestimmter Film dort stehen?'],
+ why:'In der Tabelle „spielt in“ ist nur FilmNr Primärschlüssel. Jeder Film könnte dort also nur einmal stehen und hätte nur einen Schauspieler. Für N:M müssen FilmNr und SchauspielerNr gemeinsam den Primärschlüssel bilden, also beide unterstrichen sein.'},
+{k:'1:N',l:'Abteilung',r:'Mitarbeiter',c:['1','N'],n:'< arbeitet in',ok:0,
+ s:['Abteilung|Kürzel:Z:P|Bezeichnung:Z|Budget:D','Mitarbeiter|PersonalNr:I:P|Name:Z|Gehalt:D|Kürzel:I:F'],
+ fix:['Abteilung|Kürzel:Z:P|Bezeichnung:Z|Budget:D','Mitarbeiter|PersonalNr:I:P|Name:Z|Gehalt:D|Kürzel:Z:F'],
+ t:['In einer Abteilung arbeiten viele Mitarbeiter, jeder Mitarbeiter arbeitet in genau einer Abteilung. Steht der Fremdschlüssel auf der N-Seite?','Die Seite stimmt. Vergleiche jetzt Kürzel in beiden Tabellen ganz genau, auch das, was hinter dem Doppelpunkt steht.'],
+ why:'Der Fremdschlüssel steht zwar in der richtigen Tabelle, hat aber den falschen Datentyp. Kürzel ist in Abteilung eine Zeichenkette (etwa „EK“), in Mitarbeiter dagegen eine Zahl. Fremdschlüssel und zugehöriger Primärschlüssel müssen denselben Datentyp haben.'},
+{k:'1:1',l:'Schüler',r:'Schließfach',c:['1','1'],n:'nutzt >',ok:1,
+ s:['Schüler|SchülerNr:I:P|Name:Z|Vorname:Z|FachNr:I:F','Schließfach|FachNr:I:P|Standort:Z|Defekt:W'],
+ t:['Ein Schüler nutzt genau ein Schließfach, und jedes Schließfach gehört genau einem Schüler. Gibt es hier eine vorgeschriebene Seite für den Fremdschlüssel?','Der Fremdschlüssel steht in der linken Klasse. Prüfe, ob er auf den Primärschlüssel der anderen Tabelle verweist.'],
+ why:'FachNr in Schüler verweist auf den Primärschlüssel von Schließfach. Bei 1:1 darfst du frei wählen, welche Tabelle den Fremdschlüssel erhält, es muss aber genau eine sein. Damit es 1:1 bleibt, darf jede FachNr in der Tabelle Schüler nur einmal vorkommen.'},
+{k:'N:M',l:'Rezept',r:'Zutat',c:['N','M'],n:'enthält >',ok:1,
+ s:['Rezept|RezeptNr:I:P|Name:Z|Vegetarisch:W','Zutat|ZutatNr:I:P|Bezeichnung:Z|Kilopreis:D','enthält|RezeptNr:I:PF|ZutatNr:I:PF|Menge:D'],
+ t:['Ein Rezept enthält viele Zutaten, eine Zutat kommt in vielen Rezepten vor. Welche zusätzliche Tabelle setzt das um?','In der Tabelle „enthält“ steht auch das Attribut Menge. Stört es die beiden Schlüssel, oder ist es eine Angabe zur Beziehung selbst?'],
+ why:'Die Tabelle „enthält“ führt RezeptNr und ZutatNr als Fremdschlüssel, und beide bilden gemeinsam den Primärschlüssel. Das zusätzliche Attribut Menge ist erlaubt: Es beschreibt die Beziehung, nämlich wie viel von einer Zutat in einem bestimmten Rezept steckt.'},
+{k:'1:N',l:'Album',r:'Lied',c:['1','N'],n:'enthält >',ok:0,
+ s:['Album|AlbumNr:I:P|Albumtitel:Z|Erscheinungsdatum:T','Lied|LiedNr:I:P|Liedtitel:Z|Dauer:D|Albumtitel:Z:F'],
+ fix:['Album|AlbumNr:I:P|Albumtitel:Z|Erscheinungsdatum:T','Lied|LiedNr:I:P|Liedtitel:Z|Dauer:D|AlbumNr:I:F'],
+ t:['Ein Album enthält viele Lieder, jedes Lied gehört zu genau einem Album. Steht der Fremdschlüssel in der richtigen Tabelle?','Die Tabelle stimmt. Auf welches Attribut von Album verweist der Fremdschlüssel, und ist dieses dort unterstrichen?'],
+ why:'Albumtitel ist nicht der Primärschlüssel von Album. Zwei Alben können denselben Titel tragen, dann wäre die Zuordnung nicht eindeutig. Der Fremdschlüssel in Lied muss auf den Primärschlüssel verweisen, also AlbumNr sein.'},
+{k:'N:M',l:'Wettkampf',r:'Sportler',c:['N','M'],n:'< nimmt teil an',ok:1,
+ s:['Wettkampf|WettkampfNr:I:P|Ort:Z|Termin:T','Sportler|StartNr:I:P|Name:Z|Verein:Z','nimmt teil an|StartNr:I:PF|WettkampfNr:I:PF'],
+ t:['Ein Sportler nimmt an vielen Wettkämpfen teil, an einem Wettkampf nehmen viele Sportler teil. Was braucht man dafür immer?','Spielt die Reihenfolge der beiden Fremdschlüssel in der Tabelle „nimmt teil an“ eine Rolle?'],
+ why:'Die zusätzliche Tabelle „nimmt teil an“ enthält die Primärschlüssel beider Klassen als Fremdschlüssel, und zusammen bilden sie den Primärschlüssel. In welcher Reihenfolge sie stehen, ist egal. Auch die Leserichtung „<“ ändert an der Umsetzung nichts.'},
+{k:'1:1',l:'Mitarbeiter',r:'Dienstwagen',c:['1','1'],n:'fährt >',ok:0,
+ s:['Mitarbeiter|PersonalNr:I:P|Name:Z|Eintrittsdatum:T','Dienstwagen|Kennzeichen:Z:P|Marke:Z|Kilometerstand:I','fährt|PersonalNr:I:PF|Kennzeichen:Z:PF'],
+ fix:['Mitarbeiter|PersonalNr:I:P|Name:Z|Eintrittsdatum:T','Dienstwagen|Kennzeichen:Z:P|Marke:Z|Kilometerstand:I|PersonalNr:I:F'],
+ t:['Ein Mitarbeiter fährt genau einen Dienstwagen, jeder Dienstwagen wird von genau einem Mitarbeiter gefahren. Wie viele Tabellen sind dafür nötig?','Könnte in der Tabelle „fährt“ derselbe Mitarbeiter mit zwei verschiedenen Kennzeichen stehen? Zu welcher Beziehungsart passt das?'],
+ why:'Dieses Schema setzt eine N:M-Beziehung um. In der Tabelle „fährt“ könnte ein Mitarbeiter mit mehreren Dienstwagen stehen und ein Dienstwagen mit mehreren Mitarbeitern. Für 1:1 genügt ein Fremdschlüssel in einer der beiden Tabellen, hier zum Beispiel PersonalNr in Dienstwagen.'},
+{k:'1:N',l:'Leihrad',r:'Station',c:['N','1'],n:'steht an >',ok:1,
+ s:['Leihrad|RadNr:I:P|Modell:Z|Elektrisch:W|StationNr:I:F','Station|StationNr:I:P|Straße:Z|Stellplätze:I'],
+ t:['Jedes Leihrad steht an genau einer Station, an einer Station stehen viele Leihräder. Auf welcher Seite steht das N?','Die N-Seite steht links. Prüfe, ob StationNr dort eingefügt ist und der Datentyp passt.'],
+ why:'Leihrad ist die N-Seite und enthält StationNr als Fremdschlüssel mit passendem Datentyp. Jedes Leihrad verweist auf genau eine Station, und dieselbe StationNr darf bei vielen Leihrädern stehen.'}
+];
+
+const KEY='klassendiagramm-uebung-v1',ALL=Q.map((_,i)=>i);
+// log[id] = {miss: Fehlversuche, tips: sichtbare Tipps, done: gelöst}
+let S={order:ALL,i:0,log:{},end:false};
+const store=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const log=id=>S.log[id]??={miss:0,tips:0,done:false};
+
+const attr=a=>{const[n,t,f='']=a.split(':'),p=f.includes('P'),q=f.includes('F');
+ const nm=p||q?`<span class="k${p?' pk':''}${q?' fk':''}">${n}</span><span class="sr"> (${[p&&'Primärschlüssel',q&&'Fremdschlüssel'].filter(Boolean).join(' und ')})</span>`:n;
+ return `${nm} : ${TY[t]}`};
+const table=s=>{const[n,...a]=s.split('|');
+ return `<li><b>${n}</b> ( ${a.map((x,i)=>`<span class="at">${attr(x)}${i<a.length-1?' ;':' )'}</span>`).join(' ')}</li>`};
+const tips=q=>[q.t[0],RULE[q.k],q.t[1]];
+
+function nav(){
+ $('nav').innerHTML=S.order.map((id,i)=>{const g=S.log[id],d=g?.done,c=d?(g.miss?'late':'first'):'';
+  return `<button data-i="${i}" class="${c}"${i===S.i&&!S.end?' aria-current="step"':''} aria-label="Aufgabe ${i+1}${d?(g.miss?', mit Tipps gelöst':', auf Anhieb gelöst'):''}">${i+1}${d?`<small>${g.miss?'↻':'✓'}</small>`:''}</button>`}).join('');
+}
+function feedback(){
+ const id=S.order[S.i],q=Q[id],g=log(id);
+ for(const[b,v]of[['yes',1],['nope',0]]){$(b).disabled=g.done;$(b).className=g.done&&v===q.ok?'hit':''}
+ if(g.done){
+  const left=S.order.some(x=>!S.log[x]?.done);
+  $('fb').innerHTML=`<div class="good paper"><h3>Stimmt, die Umsetzung ist ${q.ok?'richtig':'falsch'}.</h3><p>${q.why}</p>${q.fix?`<div class="fix"><b>So ist es korrekt umgesetzt:</b><ul class="schema">${q.fix.map(table).join('')}</ul></div>`:''}</div><div class="btns"><button id="next">${left?'Nächste Aufgabe':'Zur Auswertung'}</button></div>`;
+ }else if(g.miss){
+  const t=tips(q);
+  $('fb').innerHTML=`<div><h3>Das stimmt noch nicht. Prüfe das Schema mit ${g.tips>1?'diesen Tipps':'diesem Tipp'} und entscheide neu.</h3><ol class="notes">${t.slice(0,g.tips).map((x,i)=>`<li><b>Tipp ${i+1}</b>${x}</li>`).join('')}</ol></div>${g.tips<t.length?'<div class="btns"><button id="more">Weiterer Tipp</button></div>':''}`;
+ }else $('fb').innerHTML='';
+}
+function draw(){
+ nav();store();
+ $('task').hidden=S.end;$('end').hidden=!S.end;
+ if(S.end)return result();
+ const q=Q[S.order[S.i]];
+ $('hd').textContent=`Aufgabe ${S.i+1} von ${S.order.length}: Klassendiagramm`;
+ $('uml').innerHTML=`<b>${q.l}</b><div class="rel"><div>${q.n.replace('<','&lt;').replace('>','&gt;').replace(/ (?=&gt;)|(?<=&lt;) /,'&nbsp;')}</div><p><span>${q.c[0]}</span><span>${q.c[1]}</span></p></div><b>${q.r}</b>`;
+ $('schema').innerHTML=q.s.map(table).join('');
+ feedback();
+}
+function result(){
+ const hit=S.order.filter(x=>!log(x).miss),miss=S.order.length-hit.length;
+ $('score').textContent=`${hit.length} von ${S.order.length}`;
+ const ks=['1:1','1:N','N:M'].map(k=>{const a=S.order.filter(x=>Q[x].k===k);return{k,n:a.length,h:a.filter(x=>!log(x).miss).length}}).filter(x=>x.n);
+ $('rows').innerHTML=ks.map(x=>`<div class="row"><span>${x.k}</span><div class="bar"><i style="width:${100*x.h/x.n}%"></i></div><span>${x.h} von ${x.n}</span></div>`).join('');
+ const w=ks.filter(x=>x.h<x.n).sort((a,b)=>a.h/a.n-b.h/b.n)[0];
+ $('adv').textContent=w?`Am meisten lohnt sich noch ${w.k}. ${RULE[w.k]}`:'Du hast alle Beziehungen sicher erkannt und beurteilt.';
+ $('redo').hidden=!miss;
+}
+function go(i){S.i=i;S.end=false;draw();scrollTo(0,0)}
+function restart(ids){
+ const o=[...ids];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ S={order:o,i:0,log:{},end:false};draw();scrollTo(0,0);
+}
+function decide(v){
+ const id=S.order[S.i],g=log(id);if(g.done)return;
+ if(v===Q[id].ok)g.done=true;else{g.miss++;g.tips=Math.min(3,g.tips+1)}
+ nav();store();feedback();$('fb').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest'});
+}
+$('yes').onclick=()=>decide(1);
+$('nope').onclick=()=>decide(0);
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('fb').onclick=e=>{
+ if(e.target.id==='more'){log(S.order[S.i]).tips++;store();feedback();$('fb').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest'})}
+ if(e.target.id==='next'){
+  const n=S.order.length;let j=-1;
+  for(let d=1;d<n;d++){const c=(S.i+d)%n;if(!S.log[S.order[c]]?.done){j=c;break}}
+  if(j>=0)go(j);else{S.end=true;draw();scrollTo(0,0);$('hz').focus({preventScroll:true})}
+ }};
+$('redo').onclick=()=>restart(S.order.filter(x=>log(x).miss));
+$('again').onclick=()=>restart(ALL);
+
+const start=d=>{
+ let o=d?.order?d:null;
+ if(!o)try{o=JSON.parse(sessionStorage.getItem(KEY))}catch{}
+ if(o?.order?.length&&o.order.every(x=>Q[x])&&o.order[o.i]!==undefined&&o.log)S=o;
+ draw();
+};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
